@@ -1,0 +1,63 @@
+{% extends 'main/base/base_main.html' %}
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block title %} Shopping Cart {% endblock %}
+
+{% block content %}
+    <section class="shopping-cart py-5 rounded">
+        <div class="container">
+
+            <h2 class="fw-bold mb-4">Your Cart</h2>
+
+            <div class="card shadow-sm p-4 mb-4">
+                {% for item in carts_items %}
+                    <form method="post" action="{% url 'update_cart' item.product.id %}"
+                          class="d-flex align-items-center border-bottom py-3">
+                        {% csrf_token %}
+
+                        {% if item.image %}
+                            <div class="me-3" style="width: 80px;">
+                                <img src="{{ item.image.url }}" class="img-fluid rounded" alt="{{ item.name }}">
+                            </div>
+                        {% else %}
+                            <div class="me-3" style="width: 80px;">
+                                <img src="{% static 'images/shop.png' %}" class="img-fluid card-img-top rounded"
+                                     alt="{{ item.name }}">
+                            </div>
+                        {% endif %}
+
+                        <div class="flex-grow-1 cart_items_container">
+                            <h5 class="mb-1 fw-semibold">{{ item.product.name }}</h5>
+                            <p class="mb-1 text-success">${{ item.product.get_final_price }}</p>
+
+                            <label class="fw-bold" for="quantity_{{ item.product.id }}">Quantity:</label>
+                            <small class="text-muted">
+                                <input id="quantity_{{ item.product.id }}" name="quantity" type="number"
+                                       class="form-control d-inline-block ms-2"
+                                       value="{{ item.quantity }}" min="1">
+                            </small>
+
+                            <button type="submit" class="btn btn-success ">Update</button>
+                            <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-danger ">Remove</a>
+                        </div>
+                    </form>
+                {% empty %}
+                    Your Cart Is Empty
+                {% endfor %}
+            </div>
+
+            <div class="card cart-summary shadow-sm p-4">
+                <h3 class="fw-bold mb-3 text-primary">Summary</h3>
+                <br>
+                <p>Total Items: <span id="total-items">{{ carts_items|length }}</span></p>
+                <p>Total Price: <span id="total-price">${{ cart.get_total_price_cart }}</span></p>
+                <a href="{% url 'checkout' %}" class="btn btn-primary w-25 mt-3">Proceed to Checkout</a>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

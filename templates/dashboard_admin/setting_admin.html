@@ -1,0 +1,68 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+
+{% block title %}
+    Setting Site
+{% endblock %}
+
+{% block app_content %}
+    <div class="card mb-4 container">
+        <div class="card-header ">
+            <div class="row">
+                <div class="col-md-7 align-content-center">
+                    <h3 class="card-title">Site Setting</h3>
+                </div>
+
+                <div class="col-md-5 align-items-center">
+                    <a class="btn btn-outline-primary" href="{% url 'create_default_setting' %}">
+                        Create Default Setting Key Value
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <form method="post">
+                {% csrf_token %}
+                <table class="table table-sm" role="table">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Key</th>
+                        <th>Value</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for set in settings %}
+                        <tr class="align-middle">
+                            <td>{{ set.id }}</td>
+                            <td>{{ set.key }}</td>
+                            <td>
+                                <label>
+                                    <input class="form-control col-md-6" type="text" name="settings[{{ set.id }}]"
+                                           value="{{ set.value }}">
+                                </label>
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+                <button type="submit" class="btn btn-primary mb-2">Save All</button>
+            </form>
+
+        </div>
+    
+
+    </div>
+    {% if messages %}
+                <div class="alert-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+{% endblock %}

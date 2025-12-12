@@ -1,0 +1,20 @@
+/*-------------------About Us----------------------*/
+.about-section {
+    background: #f8f9fa;
+}
+
+.about-section ul li {
+    margin-bottom: 20px;
+}
+
+.team-card img {
+    object-fit: cover;
+}
+
+.team-card:hover {
+    transform: translateY(-5px);
+    transition: 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/*-------------------About Us----------------------*/

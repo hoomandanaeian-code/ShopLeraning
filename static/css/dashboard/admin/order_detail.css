@@ -1,0 +1,59 @@
+body {
+    font-family: 'Helvetica Neue', sans-serif;
+    margin: 40px;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+.invoice-box {
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #eee;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0223f4;
+}
+
+.header, .footer {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.details, .items, .payment {
+    margin-bottom: 30px;
+}
+
+.details td, .items th, .items td {
+    padding: 8px;
+}
+
+.items {
+    width: 100%;
+    border-collapse: collapse;
+
+}
+
+.items th {
+    background-color: #0223f4;
+    color: #ffffff;
+    text-align: left;
+}
+
+.items td {
+    border-bottom: 1px solid #ddd;
+}
+
+.total {
+    text-align: left;
+    font-weight: bold;
+}
+
+.signature {
+    margin-top: 40px;
+    text-align: right;
+}

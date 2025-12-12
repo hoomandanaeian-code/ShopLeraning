@@ -1,0 +1,48 @@
+{% extends 'main/base/base_main.html' %}
+
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/about_us.css' %}">
+{% endblock %}
+
+{% block title %}
+    About Us
+{% endblock %}
+
+{% block content %}
+    <!-- About Us Section -->
+    <section class="about-section py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">About Us</h2>
+                <p class="text-muted">We are passionate about delivering quality and innovation to our customers.</p>
+            </div>
+
+            <!-- Intro + Image -->
+            <div class="row align-items-center g-4 mb-5">
+                <div class="col-lg-6">
+                    <img src="{% static 'images/derakht.png' %}" class="img-fluid rounded-3 shadow-sm" alt="About Us">
+                </div>
+                <div class="col-lg-6">
+                    <h3 class="fw-semibold mb-3">Who We Are</h3>
+                    <p class="text-muted">
+                        Our company is committed to creating modern solutions that empower businesses and individuals.
+                        With a focus on quality, creativity, and customer satisfaction, we continuously strive to be a
+                        trusted partner in the digital world.
+                    </p>
+                    
+                    <h3 class="fw-semibold mb-3">Who We Are</h3>
+                    <p class="text-muted">
+                        Our company is committed to creating modern solutions that empower businesses and individuals.
+                        With a focus on quality, creativity, and customer satisfaction, we continuously strive to be a
+                        trusted partner in the digital world.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom CSS -->
+
+{% endblock %}

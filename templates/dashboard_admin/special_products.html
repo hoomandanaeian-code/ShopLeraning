@@ -1,0 +1,103 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+
+{% load static %}
+
+{% block title %}
+    Special Products
+{% endblock %}
+
+{% block custom_css %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block app_content %}
+    <div class="container mt-2 mb-3">
+        <div class="card p-4">
+            <h2 class="mb-4 text-center">Add Special Product</h2>
+
+            <form method="POST" class="border p-4 mb-5">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="product" class="form-label">Product:</label>
+                    <select name="product" id="product_select" class="form-select">
+
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="start_date" class="form-label">Start Date:</label>
+                    <input type="datetime-local" name="start_date" id="start_date" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label for="end_date" class="form-label">End Date:</label>
+                    <input type="datetime-local" name="end_date" id="end_date" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label for="special_percentage" class="form-label">Special Percentage:</label>
+                    <input type="number" step="0.01" name="special_percentage" id="special_percentage"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">Quantity:</label>
+                    <input type="number" name="quantity" id="quantity" class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Add Special Product</button>
+            </form>
+        </div>
+
+    </div>
+    <div class="container mt-5">
+        
+            <h2 class="mb-3 mt-5 text-center">Special Products List</h2>
+            <table class="table table-bordered table-striped">
+                <thead class="table-light ">
+                <tr>
+                    <th>Product</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Discount (%)</th>
+                    <th>Quantity</th>
+                    <th>Sold</th>
+                    <th>Valid</th>
+                    <th>Operate</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for sp in special %}
+                    <tr>
+                        <td>{{ sp.product.name }}</td>
+                        <td>{{ sp.start_date }}</td>
+                        <td>{{ sp.end_date }}</td>
+                        <td>{{ sp.special_percentage }}</td>
+                        <td>{{ sp.quantity }}</td>
+                        <td>{{ sp.sold }}</td>
+                        <td>{% if sp.is_valid %} ✅ Active {% else %} ❌ Expired {% endif %}</td>
+                        <td>
+                            <a class="btn btn-outline-danger" href="{% url 'delete_special_product' sp.id %}">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center"></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+{% endblock %}
+
+
+{% block custom_js %}
+    <script type="text/javascript">
+        var searchProductUrl = '{% url 'search_product_item' %}'
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+    <script src="{% static 'js/dashboard/admin/special_products.js' %}"></script>
+{% endblock %}

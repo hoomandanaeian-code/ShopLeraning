@@ -1,0 +1,82 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+{% load static %}
+
+{% load custom_filters_admin %}
+
+{% block title %}
+    Dashboard Admin
+{% endblock %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/dashboard/admin/order_detail.css' %}"/>
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+
+{% endblock %}
+
+{% block app_content %}
+
+
+    <div class="invoice-box">
+        <div class="header">
+            <h1 class="logo">Invoice</h1>
+            <p>Issued by: Your Company Name</p>
+        </div>
+
+        <div class="details">
+            <p><strong>Invoice Number:</strong> {{ order.id }}</p>
+            <p><strong>Invoice date:</strong> {{ order.created_at }}</p>
+            <p><strong>Billed to:</strong> {{ order.customer.user.first_name }} - {{ order.customer.user.last_name }}</p>
+            <p><strong>Customer Phone Number:</strong> {{ order.customer.user.phone_number }}</p>
+        </div>
+
+        <table class="items table table-bordered">
+            <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for item in order_details %}
+                <tr class="total">
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.product.price }}</td>
+                    <td>{{ item.product.price|multiply:item.quantity }}</td>
+                
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="payment">
+            <strong>Payment Information:</strong><br>
+            Bank Name: Bank of America<br>
+            Account Name: & Fashion<br>
+            Account Number: 123456789<br>
+            SWIFT Code: BOFAUS3N<br>
+            Bank Address: 1234 Main Street, Beverly Hills, CA, USA 90210
+        </div>
+
+        <div class="signature">
+            <p><br></p>
+        </div>
+
+        <div class="footer">
+            <p></p>
+        </div>
+    </div>
+
+{% endblock %}

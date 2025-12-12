@@ -1,0 +1,111 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+
+{% block title %}
+    Dashboard Admin
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+{% endblock %}
+
+{% block app_content %}
+
+    <div class="card m-2">
+        <div class="card-footer">
+            <form action="#" method="post">
+                <div class="input-group">
+                    <input type="text" name="message" placeholder="Type Mobile,Username,Name,Email ..."
+                           class="form-control"
+                           aria-label="Type Message ...">
+                    <span class="input-group-append">
+                          <button type="button" class="btn btn-primary">Search</button>
+                        </span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">List Category</h3>
+
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
+                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-lte-toggle="card-remove">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped" role="table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Slug</th>
+                        <th>Image</th>
+                        <th>Description</th>
+                        <th>Operate</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for item in products %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.category.name }}</td>
+                            <td>{{ item.price }}</td>
+                            <td>{{ item.stock }}</td>
+                            <td><span class="badge text-bg-success"> {{ item.slug }} </span></td>
+
+                            <td>
+                                {% if item.image %}
+                                    <a href="{{ item.image.url }}" target="_blank">Show Picture</a>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.description|truncatechars:23 }}</td>
+                            <td>
+                                <div class="gap-2">
+                                    <a class="btn btn-outline-primary" href="{% url 'product_edit' item.id %}">Edit</a>
+                                    <a class="btn btn-outline-danger" href="{% url 'delete_product' item.id %}">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer clearfix">
+
+            <div class="d-flex justify-content-center">
+                <div class="pagination">
+                    <div class="page-item"><a class="page-link" href="#">Previous</a></div>
+                    <div class="page-item"><a class="page-link" href="#">1</a></div>
+                    <div class="page-item"><a class="page-link" href="#">2</a></div>
+                    <div class="page-item"><a class="page-link" href="#">3</a></div>
+                    <div class="page-item"><a class="page-link" href="#">Next</a></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}

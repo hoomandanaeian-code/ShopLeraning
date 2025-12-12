@@ -1,0 +1,98 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+
+{% block title %}
+    Add Product
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+{% endblock %}
+
+{% block app_content %}
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="card shadow-lg border-0 rounded-lg ">
+
+            <div class="card-header text-blue">
+                <h2 class="text-center my-2">Add New Product</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group mb-3">
+                    <label for="category">Category Name</label>
+                    <select class="form-control" id="category" name="category">
+                        {% for item in category %}
+                            <option value='{{ item.id }}' {% if forms.category.value == item.id %}selected{% endif %}>
+                                {{ item.name }}
+                            </option>
+
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Name -->
+                <div class="form-group mb-3">
+                    <label for="name">Product Name</label>
+                    <input type="text" class="form-control" id="name" name="name"
+                           value="{{ forms.name.value|default_if_none:'' }}">
+                </div>
+
+                <!-- Slug -->
+                <div class="form-group mb-3">
+                    <label for="slug">Slug</label>
+                    <input type="text" class="form-control" id="slug" name="slug"
+                           value="{{ forms.slug.value|default_if_none:'' }}">
+                </div>
+
+                <!-- Description -->
+                <div class="form-group mb-3">
+                    <label for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description"
+                              rows="3">{{ forms.description.value|default_if_none:'' }}</textarea>
+                </div>
+
+                <!-- Price -->
+                <div class="form-group mb-3">
+                    <label for="price">Price</label>
+                    <input type="number" class="form-control" id="price" name="price"
+                           value="{{ forms.price.value|default_if_none:'' }}">
+                </div>
+
+                <!-- Image -->
+                <div class="form-group mb-3">
+                    <label for="image">Product Image</label>
+                    <input type="file" class="form-control" id="image" name="image">
+                    {% if forms.instance.image %}
+                        <div class="gap-2">
+                            <img src="{{ forms.instance.image.url }}" style="width: 150px; height: 100px"
+                                 alt="{{ forms.name.value }}">
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Stock -->
+                <div class="form-group mb-3">
+                    <label for="stock">Stock</label>
+                    <input type="number" class="form-control" id="stock" name="stock"
+                           value="{{ forms.stock.value|default_if_none:'' }}">
+                </div>
+
+            </div>
+            <div class=" card-footer text-center">
+                <button type="submit" class="btn btn-primary btn-block col-md-12">Add Product</button>
+            </div>
+        </div>
+    </form>
+    
+    <div class="alert alert-success m-2">
+        {% if messages %}
+            {% for message in messages %}
+                <p class="ms-3 mt-1">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+    
+{% endblock %}
+

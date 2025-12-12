@@ -1,0 +1,181 @@
+{% extends 'main/base/base_main.html' %}
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/custom_main.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+{% endblock %}
+
+{% block title %}
+    HOOMAN Store
+{% endblock %}
+
+{% block content %}
+
+    {#----------------------Sliders----------------------#}
+    <section id="simpleSlider" class="carousel slide mb-1" data-bs-ride="carousel">
+        <!-- Indicators -->
+        <div class="carousel-indicators" style="z-index: 3">
+            {% for item in banners %}
+                <button type="button" data-bs-target="#simpleSlider"
+                        data-bs-slide-to="{{ forloop.counter0 }}"
+                        {% if forloop.first %}
+                        class="active"
+                        {% endif %}
+                        {% if forloop.first %} aria-current="true"
+                        {% else %}
+                        aria-current="false"
+                        {% endif %}
+                        aria-label="Slide {{ forloop.counter }}">
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="carousel-inner">
+            <div class="main_slider_overlay"></div>
+            {% for ban in banners %}
+                <div class="carousel-item active">
+                    <img src="{{ ban.picture.url }}" class="d-block w-100 img_fluid object-fit-cover" alt="Slide 1">
+                    <div class="carousel-caption d-none d-md-block">
+                        <h1 class="fw-bold">{{ ban.title }}</h1>
+                        <p>{{ ban.description }}</p>
+                    </div>
+                </div>
+
+            {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#simpleSlider" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#simpleSlider" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+
+    </section>
+    {#----------------------Sliders----------------------#}
+
+    {#----------------------Offers----------------------#}
+    <section class="special-offers py-5" id="special-offers">
+        <div class="container">
+            <h1 class="text-center  fw-bold text-glow">Our Special Products</h1>
+            <p class="text-center mb-5 fw-bold text-muted">View Our Special Products With Amazing Price</p>
+            <div class="row g-4 justify-content-center">
+                {% for item in specials %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="offer-card  rounded-4 text-center" id="bg-special-css">
+
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" class="img-fluid rounded mb-3"
+                                     alt="Special Product">
+                            {% else %}
+                                <img class="img-fluid rounded mb-3" src="{% static 'images/shop.png' %}"
+                                     alt="k">
+                            {% endif %}
+
+                            <h4 class="fw-semibold mb-2">
+                                {{ item.product.name }}
+                            </h4>
+
+                            <p class="mb-4">
+                                <span class="text-danger text-decoration-line-through me-2">
+                                  ${{ item.product.price }}
+                                </span>
+
+                                <span class="fw-bold text-success fs-5">
+                                  ${{ item.product.get_final_price }}
+                                </span>
+
+                                {% if item.product.price > item.product.get_final_price %}
+                                    <span class="badge bg-danger ms-2">
+                                        -{{ item.special_percentage }}%
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                            <a href="{% url 'add_to_cart' item.product.id %}"
+                               class="btn btn-outline-primary rounded-4  mb-3">Add to Cart</a>
+                        </div>
+                    </div>
+                {% endfor %}
+
+
+            </div>
+
+
+        </div>
+        <br>
+        <br>
+        <hr>
+    </section>
+    {#----------------------Offers----------------------#}
+
+    <!------------ Featured Products -------------------->
+    <section class="py-5 featured-css">
+        <div class="container">
+            <h1 class="mb-5 text-center fw-bold text-dark">Our Featured Products</h1>
+            <div class="row g-4">
+                {% for item in category_discount %}
+                    <div class="col-md-4 featured-css">
+                        <div class="card border-0 shadow-lg h-100 rounded-4 overflow-hidden hover-card">
+                            {% if item.category.image %}
+                                <img src="{{ item.category.image.url }}" class="card-img-top img-fluid"
+                                     alt="Category Image">
+                            {% else %}
+                                <img src="{% static 'images/shop.png' %}" class="card-img-top img-fluid"
+                                     alt="Category Image">
+                            {% endif %}
+                            <div class="card-body text-center p-4 featured-css-box">
+                                <h5 class="card-title fw-bold">{{ item.category.name }}</h5>
+                                {#                                <p class="card-text text-muted"></p>#}
+                                <a href=""
+                                   class="btn btn-outline-primary rounded-4 mt-4">Add to Cart</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <br>
+        <br>
+        <hr>
+    </section>
+    <!------------ Featured Products -------------------->
+
+    {#----------------------Category----------------------#}
+    <section class="category-modern py-5">
+        <div class="container">
+            <h1 class="text-center mb-5 fw-bold text-dark">Category Products</h1>
+
+            <!-- Swiper container -->
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    {% for item in categories %}
+                        <div class="swiper-slide">
+                            <div class="category-box text-center rounded-4 shadow-sm h-100">
+                                <img src="{% static 'images/shop.png' %}" class="img-fluid rounded-4"
+                                     alt="category_image">
+                                <i class="bi bi-cpu fs-1 mb-2 text-gradient"></i>
+                                <h3 class="fw-semibold mb-2  mt-2 text-dark">{{ item.name }}</h3>
+                                <a href="#" class="btn btn-outline-primary rounded-4 mt-4 mb-5">Show Products</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-pagination mt-5"></div>
+            </div>
+        </div>
+    </section>
+    {#----------------------Category----------------------#}
+
+
+
+{% endblock %}
+
+{% block custom_js %}
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="{% static 'js/main/category_slider.js' %}"></script>
+{% endblock %}
+

@@ -1,0 +1,94 @@
+{% extends 'main/base/base_main.html' %}
+
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block title %}
+    Login
+{% endblock %}
+
+{% block content %}
+
+    <div class="container ">
+        <div class="container p-5">
+            <div class="login-box ">
+                <div class="card card-outline card-primary">
+                    <div class="card-header text-center ">
+                        <a href="{% url 'home' %}"
+                           class="text-center link-dark link-offset-2 link-opacity-100 link-opacity-50-hover 
+                           list-unstyled text-decoration-none">
+                            <h2 class="mb-0 text-black">
+                                Shop Learning
+                            </h2>
+                        </a>
+                    </div>
+
+                    <div class="card-body login-card-body">
+                        <p class="text-muted mb-4">Sign in to start your session</p>
+
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email address:</label>
+                                <div class="input-group">
+                                    <input type="email" id="email" class="form-control  border-black bg-body-secondary"
+                                           name="email"
+                                           placeholder="Please Enter Your Email ...">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password:</label>
+                                <div class="input-group">
+                                    <input type="password" id="password"
+                                           class="form-control  border-black bg-body-secondary" name="password"
+                                           placeholder="Please Enter Your Password ...">
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remember">
+                                <label class="form-check-label" for="remember">Remember Me</label>
+                            </div>
+
+                            <div class="col-12 text-center">
+
+                                <button type="submit" class="btn btn-primary px-5">Sign In</button>
+                            </div>
+                        </form>
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div>
+                                    <div class="alert alert-danger m-2" role="alert">
+                                        {{ message }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        <hr>
+                        <div class="text-center">
+                            <a href="#" class="btn btn-danger">
+                                <i class="bi bi-google me-2"></i> Sign in using Google+
+                            </a>
+                        </div>
+
+                        <div class="mt-4">
+                            <p class="mb-2">
+                                <a href="{% url 'show_register' %}" class="text-center btn btn-outline-success">
+                                    Register a new membership</a>
+                            </p>
+
+                            <p class="mb-1"><a href="{% url 'show_forget_password' %}" class="btn btn-outline-primary">
+                                I forgot my password</a></p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

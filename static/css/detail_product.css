@@ -1,0 +1,95 @@
+.product-detail {
+    background-color: #f8f9fa;
+}
+
+.thumb-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.thumb-img:hover {
+    transform: scale(1.05);
+}
+
+.product-detail h2 {
+    font-size: 2rem;
+}
+
+.product-detail ul li {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.card img {
+    object-fit: cover;
+    height: 180px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    transition: 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.list-group-item {
+    font-size: 0.95rem;
+    padding: 0.75rem 1rem;
+}
+
+.card-body p {
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.4em 0.6em;
+}
+.table th {
+  width: 40%;
+  background-color: #f1f1f1;
+  font-weight: 600;
+}
+
+.bg-light {
+  background-color: #f8f9fa !important;
+}
+
+.card-body p {
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.4em 0.6em;
+  border-radius: 0.5rem;
+}
+
+
+
+
+
+
+.customer-reviews h4 {
+  font-size: 1.5rem;
+}
+
+.customer-reviews .btn {
+  font-weight: 500;
+}
+
+.card-body img {
+  object-fit: cover;
+    height: 100%;
+}
+
+.card-body h6 {
+  font-size: 1rem;
+}
+
+.text-warning {
+  font-size: 0.9rem;
+}

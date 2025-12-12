@@ -1,0 +1,89 @@
+{% extends 'dashboard_admin/base/base_dashboard_admin.html' %}
+
+{% block title %}
+    Dashboard Admin
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+{% endblock %}
+
+{% block app_content %}
+    <div class="card card-warning card-outline mb-4">
+        <!--begin::Header-->
+        <div class="card-header">
+            <div class="card-title">Add Category</div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="card-body">
+                <div class="row mb-3">
+                    <label for="name" class="col-sm-1 col-form-label">Name:</label>
+                    <div class="col-sm-11">
+                        <input type="text" class="form-control" value="{{ forms.name.value|default_if_none:'' }}"
+                               id="name" name="name">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="slug" class="col-sm-1 col-form-label">Slug:</label>
+                    <div class="col-sm-11">
+                        <input type="text" class="form-control" value="{{ forms.slug.value|default_if_none:'' }}"
+                               id="slug" name="slug">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label for="slug" class="col-sm-1 col-form-label">Picture:</label>
+                    <div class="col-sm-10">
+                        <input type="file" class="form-control" id="slug" name="image">
+                    </div>
+
+                    {% if forms.image.value %}
+                        {#                        <img width="150" height="150"  src="{{ forms.image.value.url }}" alt="image">#}
+                        <a class="ms-5" href="{{ forms.image.value.url }}" target="_blank">Show Picture</a>
+                    {% endif %}
+                </div>
+
+                <div class="row mb-3">
+                    <label for="parent" class="col-md-1 col-form-label">Parent:</label>
+                    <div class="col-sm-6">
+                        <select name="parent" id="parent" class="form-control">
+                            <option value="">No Parent</option>
+                            {% for item in all_category %}
+                                <option value={{ item.id }} {% if forms.parent.value == item.id %}
+                                    selected
+                                {% endif %}>
+
+
+                                    {{ item.name }}
+                                </option>
+
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-warning">Submit Category</button>
+                <button type="submit" class="btn float-end">Cancel</button>
+            </div>
+        </form>
+
+        <div class="alert alert-success m-2">
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="ms-3 mt-1">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </div>
+{% endblock %}

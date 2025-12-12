@@ -1,0 +1,22 @@
+.product-card img {
+    object-fit: cover;
+    height: 200px;
+}
+
+#filter-section {
+    margin-left: 30px;
+    margin-right: 30px;
+}
+
+@media (max-width: 768px) {
+
+    #filter-section {
+        display: none;
+    }
+
+    #filter-section.active {
+        display: block;
+
+        margin-left: 0;
+    }
+}

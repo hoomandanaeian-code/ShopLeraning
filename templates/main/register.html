@@ -1,0 +1,176 @@
+{% extends 'main/base/base_main.html' %}
+
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block title %}
+    Register
+{% endblock %}
+
+{% block content %}
+    <div class="container ">
+        <div class="container p-5">
+            <div class="card card-outline card-primary">
+                <div class="register-box">
+                    <div class="card-header text-center ">
+                        <a href="{% url 'home' %}"
+                           class="text-center link-dark link-offset-2 link-opacity-100 link-opacity-50-hover 
+                           list-unstyled text-decoration-none">
+                            <h2 class="mb-0 text-black">
+                                <b>Shop Learning</b>
+                            </h2>
+                        </a>
+                    </div>
+                    <!-- /.register-logo -->
+                    <div class="card">
+                        <div class="card-body register-card-body">
+                            <p class="register-box-msg">Register a new membership</p>
+
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+                                                <input id="email" type="email" name="email"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your Email ...">
+                                                <label for="email" class="form-label mb-0">Email:</label>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+
+                                                <input id="phone_number" type="text" name="phone_number"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your Phone Number ...">
+                                                <label for="phone_number" class="form-label mb-0">Phone Number:</label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+                                                <input id="first_name" type="text" name="first_name"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your Name ...">
+                                                <label for="first_name" class="form-label mb-0">First Name:</label>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-6">
+
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+                                                <input id="last_name" type="text" name="last_name"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your Last Name ...">
+                                                <label for="last_name" class="form-label mb-0">Last Name:</label>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+                                                <input id="password" type="password" name="password"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your password ...">
+                                                <label for="password" class="form-label  mb-0">Password:</label>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+
+                                        <div class="input-group mb-3">
+                                            <div class="form-floating">
+                                                <input id="confirm_password" type="password" name="confirm_password"
+                                                       class="form-control border-black bg-body-secondary"
+                                                       placeholder="Please Enter Your Confirm Password ...">
+                                                <label for="confirm_password" class="form-label  mb-0">Confirm
+                                                    Password:</label>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-8">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value=""
+                                                   id="flexCheckDefault">
+                                            <label class="form-check-label" for="flexCheckDefault">
+                                                I agree to the <a href="#">terms</a>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="col-12 text-center m-2">
+                                    <button type="submit" class="btn btn-primary px-5">Sign Up</button>
+                                </div>
+                            </form>
+
+                            {% if form.errors %}
+                                <div class="alert alert-danger">
+                                    <strong>OoPS! There are some errors in your from Register</strong>
+                                    <ul class="mb-0">
+                                        {% for field ,errors in form.errors.items %}
+                                            <li>
+                                                {% for error in errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+
+                                </div>
+                            {% endif %}
+
+                            <hr>
+
+                            <div class="text-center">
+                                <a href="#" class="btn btn-danger ">
+                                    <i class="bi bi-google me-2"></i> Sign in using Google+
+                                </a>
+                            </div>
+
+                            <p class="mb-0">
+                                <a href="{% url 'show_login' %}" class="text-center btn btn-outline-success">
+                                    I already have a membership </a>
+                            </p>
+
+                            <p class="mt-2">
+                                <a href="{% url 'show_forget_password' %}" class="text-center btn btn-outline-danger">
+                                    I forgot my password</a>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

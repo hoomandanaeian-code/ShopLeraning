@@ -1,0 +1,198 @@
+{% extends 'main/base/base_main.html' %}
+
+{% load static %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/product.css' %}">
+{% endblock %}
+
+{% block title %}
+    Products
+{% endblock %}
+
+{% block content %}
+
+    <!-- Products Page -->
+    <div class="products-section mt-4">
+        <div class="row">
+            <!-- Filter Sidebar -->
+            <div id="filter-section" class="col-md-2">
+                <div class="p-4 shadow rounded-4 bg-white sticky-top" style="top: 80px;">
+                    <button class="btn btn-close d-md-none mb-3" id="close-filter"></button>
+                    <h5 class="fw-bold mb-3 d-flex justify-content-between align-items-center">
+                        Filter Products
+                        <button id="close-filter" class="btn btn-sm btn-light d-md-none rounded-circle">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </h5>
+
+                    <form method="get">
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <label class="fw-semibold mb-2">Category</label>
+                            <select id="category" name="category" class="form-control">
+                                <option value="all">All</option>
+                                {% for category in all_category %}
+                                    <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-4">
+                            <label class="fw-semibold mb-2">Price Range</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" name="min_price" class="form-control"
+                                           value="{{ request.GET.min_price }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="max_price" class="form-control"
+                                           value="{{ request.GET.max_price }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if request.GET.sort_by %}
+                            <input type="hidden" name="sort_by" value="{{ request.GET.sort_by }}">
+                        {% endif %}
+
+                        {% if request.GET.page %}
+                            <input type="hidden" name="page" value="{{ request.GET.page }}">
+                        {% endif %}
+
+
+                        <button class="btn btn-primary rounded-pill w-100">Apply Filter</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-md-none text-center mb-3">
+                <button class="btn btn-outline-primary" id="mobile-filter-products">
+                    Show Filters
+                </button>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="col-md-8">
+                <form method="get">
+                    {% if request.GET.category %}
+                        <input type="hidden" name="category" value="{{ request.GET.category }}">
+                    {% endif %}
+
+                    {% if request.GET.min_price %}
+                        <input type="hidden" name="min_price" value="{{ request.GET.min_price }}">
+                    {% endif %}
+
+                    {% if request.GET.max_price %}
+                        <input type="hidden" name="max_price" value="{{ request.GET.max_price }}">
+                    {% endif %}
+
+                    {% if request.GET.page %}
+                        <input type="hidden" name="page" value="{{ request.GET.page }}">
+                    {% endif %}
+
+                    <div class="sorting-section mb-3">
+                        <h4 class="">Sort by:</h4>
+                        <select id="sort-products" class="form-control" name="sort_by" onchange="this.form.submit()">
+                            <option value="default" {% if request.GET.sort_by == 'default' %}selected{% endif %}>
+                                Default
+                            </option>
+                        
+                            <option value="price_asc" {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>
+                                Price: Low to High
+                            </option>
+                        
+                            <option value="price_desc" {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>
+                                Price: High to Low
+                            </option>
+                        
+                            <option value="newest" {% if request.GET.sort_by == 'newest' %}selected{% endif %}>
+                                Newest
+                            </option>
+                        </select>
+                    </div>
+                </form>
+
+                <div class="row g-4">
+                    {% if products %}
+                        {% for item in products %}
+                            <div class="col-6 col-md-4">
+                                <div class="card h-100 shadow-sm product-card">
+                                    <a href="{% url 'detail_product' item.id %}" class="text-decoration-none">
+                                        {% if item.image %}
+                                            <img src="{{ item.image.url }}" class="card-img-top" alt="Product">
+                                        {% else %}
+                                            <img src="{% static 'images/shop.png' %}" class="card-img-top"
+                                                 alt="Product">
+                                        {% endif %}
+                                    </a>
+                                    <div class="card-body text-center">
+                                        <h6 class="fw-semibold">{{ item.name }}</h6>
+                                        <p class="text-muted small">{{ item.get_final_price }}</p>
+                                        <a href="{% url 'add_to_cart' item.id %}"
+                                           class="btn btn-primary btn-sm rounded-pill px-3">Add to Cart</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-center text-muted">No products available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center mt-5">
+            {% if products.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ products.previous_page_number }}&{{ request.GET.urlencode|urlencode }}">
+                        Previous
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+            {% endif %}
+
+            {% for num in products.paginator.page_range %}
+                {% if num == products.number %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode|urlencode }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if products.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ products.next_page_number }}&{{ request.GET.urlencode|urlencode }}">
+                        Next
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next</span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}
+
+
+
+{% block custom_js %}
+    <script src="{% static 'js/product.js' %}"></script>
+{% endblock %}
+
+
+
