@@ -1,6 +1,6 @@
 from django import forms
 from store.models import Order, Category, Product, BannerMain, SpecialProduct, Coupon, CategoryDiscount, ProductDiscount
-from store.untils import get_tuple_status
+from store.utils import get_tuple_status
 
 
 class OrderStatusForm(forms.Form):

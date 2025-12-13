@@ -2,6 +2,7 @@ from django.utils import timezone
 
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
+from payment.models import Transaction
 from store.models import ProductDiscount, CategoryDiscount, SpecialProduct, Order, InVoice
 
 
@@ -50,14 +51,27 @@ def generate_unique_invoice_number(order_id):
     time_now_str = now.strftime("%Y_%m_%d_%H_%M_%S")
     return f'INVOICE_{order_id}_{time_now_str}'
 
+def generate_unique_transaction_invoice_number(invoice_id):
+    now = timezone.now()
+    time_now_str = now.strftime("%Y_%m_%d_%H_%M_%S")
+    return f'T_{invoice_id}_{time_now_str}'
 
-@receiver(post_save, sender=Order)
-def create_invoice_order(sender, instance, created, **kwargs):
-    if created:
-        InVoice.objects.create(
-            invoice_number=generate_unique_invoice_number(instance.id),
-            order=instance,
-            amount=instance.total_price,
-            status='pending',
-            expired_at=timezone.now() + timezone.timedelta(hours=24)
-        )
+#
+# @receiver(post_save, sender=Order)
+# def create_invoice_order(sender, instance, created, **kwargs):
+#     if created:
+#         invoice = InVoice.objects.create(
+#             invoice_number=generate_unique_invoice_number(instance.id),
+#             order=instance,
+#             amount=instance.total_price,
+#             status='pending',
+#             expired_at=timezone.now() + timezone.timedelta(hours=24)
+#         )
+#         Transaction.objects.create(
+#             invoice=invoice,
+#             amount=instance.total_price,
+#             status='pending',
+#             transaction_code=generate_unique_transaction_invoice_number(instance.id),
+#             payment_method=instance.payment_method,
+#
+#         )

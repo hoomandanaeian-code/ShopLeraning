@@ -1,7 +1,5 @@
-from itertools import product
 from time import timezone
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
-from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.contrib import messages
 from django.contrib.sessions.middleware import SessionMiddleware
@@ -14,6 +12,7 @@ from store.forms import VoteSubmitForm, ContactUsSubmitForm, CheckoutForm
 from store.models import Product, VoteProduct, BannerMain, SpecialProduct, Category, CategoryDiscount, Country, City, \
     Customer
 from django.utils import timezone
+from store.services import create_order_item_from_cart, create_invoices_pending, create_transactions_pending
 
 
 # Create your views here.
@@ -169,7 +168,8 @@ def add_to_cart(request, product_id):
 
         cart, created = Cart.objects.get_or_create(session_key=session_key)
 
-    cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product)
+    cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product,
+                                                        price_item=product.get_final_price())
     if not created:
         cart_item.quantity += 1
         cart_item.save()
@@ -240,17 +240,22 @@ def checkout_page(request):
 
             order_model.save()
 
+            create_order_item_from_cart(cart_model, order_model)
+
+            invoice = create_invoices_pending(order_model)
+
+            transaction = create_transactions_pending(invoice,order_model)
+
             cart_model.delete()
-            invoice_get = order_model.invoices.order_by('-created_at').first()
-            # GateWay
+
             payment_method_identifier = order_model.payment_method.identifier
             gateway = get_payment_service(payment_method_identifier)
 
-            callback_url = request.build_absolute_uri(reverse('payment_callback', args=[invoice_get.invoice_number]))
+            callback_url = request.build_absolute_uri(reverse('payment_callback', args=[transaction.transaction_code]))
 
             redirect_url = gateway.initiate_payment(
-                amount=invoice_get.amount,
-                invoice_number=invoice_get.invoice_number,
+                amount=transaction.amount,
+                transaction_code=transaction.transaction_code,
                 return_url=callback_url,
             )
             return redirect_url

@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect
 from ShopLeraning import settings
 import requests
+from payment.models import Transaction
 from store.models import InVoice
 
 
@@ -30,51 +31,51 @@ def get_payment_service(identifier):
 
 class BasePaymentGateway(ABC):
     @abstractmethod
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         raise NotImplementedError
 
     @abstractmethod
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         raise NotImplementedError
 
     @abstractmethod
-    def payment_success(self, authority, amount, invoice_number, gateway_response):
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
         raise NotImplementedError
 
     @abstractmethod
-    def payment_fail(self, authority, amount, invoice_number, gateway_response):
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
         raise NotImplementedError
 
 
 # ------------------------------------------------------------------------------
 class CryptoPayment(BasePaymentGateway):
 
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         pass
 
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         pass
 
-    def payment_success(self, authority, amount, invoice_number, gateway_response):
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
         pass
 
-    def payment_fail(self, authority, amount, invoice_number, gateway_response):
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
         pass
 
 
 # ------------------------------------------------------------------------------
 
 class PaypalGateway(BasePaymentGateway):
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         pass
 
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         pass
 
-    def payment_success(self, authority, amount, invoice_number, gateway_response):
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
         pass
 
-    def payment_fail(self, authority, amount, invoice_number, gateway_response):
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
         pass
 
 
@@ -82,16 +83,16 @@ class PaypalGateway(BasePaymentGateway):
 
 
 class GooglePayment(BasePaymentGateway):
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         pass
 
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         pass
 
-    def payment_success(self, authority, amount, invoice_number, gateway_response):
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
         pass
 
-    def payment_fail(self, authority, amount, invoice_number, gateway_response):
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
         pass
 
 
@@ -99,16 +100,16 @@ class GooglePayment(BasePaymentGateway):
 
 class StripePayment(BasePaymentGateway):
 
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         pass
 
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         pass
 
-    def payment_success(self, authority, amount, invoice_number, gateway_response):
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
         pass
 
-    def payment_fail(self, authority, amount, invoice_number, gateway_response):
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
         pass
 
 
@@ -116,13 +117,13 @@ class StripePayment(BasePaymentGateway):
 
 class ZarinpalPayment(BasePaymentGateway):
 
-    def payment_fail(self, invoice_number, authority, amount, gateway_response):
-        pay_fail_general(invoice_number, authority, amount, gateway_response)
+    def payment_fail(self, authority, amount, transaction_code, gateway_response):
+        pay_fail_general(transaction_code, authority, amount, gateway_response)
 
-    def payment_success(self, invoice_number, authority, amount, gateway_response):
-        pay_success_general(invoice_number, amount, gateway_response)
+    def payment_success(self, authority, amount, transaction_code, gateway_response):
+        pay_success_general(transaction_code, amount, gateway_response)
 
-    def initiate_payment(self, amount, invoice_number, return_url):
+    def initiate_payment(self, amount, transaction_code, return_url):
         if settings.SANDBOX:
             sandbox = 'sandbox.'
         else:
@@ -160,7 +161,7 @@ class ZarinpalPayment(BasePaymentGateway):
         except requests.exceptions.ConnectionError:
             return JsonResponse({'status': False, 'code': 'connection error'})
 
-    def verify_payment(self, authority, amount, invoice_number):
+    def verify_payment(self, authority, amount, transaction_code):
         if settings.SANDBOX:
             sandbox = 'sandbox.'
         else:
@@ -179,7 +180,7 @@ class ZarinpalPayment(BasePaymentGateway):
             'content-type': 'application/json',
             'content-length': str(len(data)),
             'accept': 'application/json',
-        },
+        }
 
         try:
             response = requests.post(ZP_API_VERIFY, data=data, headers=headers, timeout=10)
@@ -197,11 +198,15 @@ class ZarinpalPayment(BasePaymentGateway):
 
 
 # ------------------------------------ Payment Update ------------------------------------------
-def pay_success_general(invoice_number, amount, gateway_response):
-    invoice = InVoice.objects.get(invoice_number=invoice_number, amount=amount)
+def pay_success_general(transaction_code, amount, gateway_response):
+    transaction = Transaction.objects.get(transaction_code=transaction_code, amount=amount)
+    transaction.status = 'complete'
+    transaction.response_date = gateway_response
+    transaction.save()
+    invoice = transaction.invoice
     invoice.status = 'paid'
-    invoice.gateway_response = gateway_response
     invoice.save()
+
     order = invoice.order
     order.status = 1
     order.is_paid = True
@@ -210,13 +215,18 @@ def pay_success_general(invoice_number, amount, gateway_response):
 
 # ------------------------------------------------------------------------------
 
-def pay_fail_general(invoice_number, authority, amount, gateway_response):
-    invoice = InVoice.objects.get(invoice_number=invoice_number, amount=amount)
+def pay_fail_general(transaction_code, authority, amount, gateway_response):
+    transaction = Transaction.objects.get(transaction_code=transaction_code, amount=amount)
+    transaction.status = 'failed'
+    transaction.response_date = gateway_response
+    transaction.save()
+    invoice = transaction.invoice
     invoice.status = 'fail'
-    invoice.gateway_response = gateway_response
     invoice.save()
+
     order = invoice.order
-    order.status = -2
+    order.status = 1
+    order.is_paid = False
     order.save()
 
 # ------------------------------------ Payment Update ------------------------------------------

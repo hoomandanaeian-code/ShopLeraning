@@ -1,5 +1,5 @@
 from django import template
-from store.untils import display_status
+from store.utils import display_status
 
 register = template.Library()
 

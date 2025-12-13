@@ -20,7 +20,9 @@ class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey('store.Product', on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
+    price_item = models.FloatField(default=0)
     added_at = models.DateTimeField(auto_now_add=True)
+
 
     def get_total_price_item(self):
         return self.product.get_final_price() * self.quantity
@@ -46,10 +48,10 @@ class PaymentMethod(models.Model):
 
 
 class Transaction(models.Model):
-    order = models.ForeignKey('store.Order', on_delete=models.CASCADE)
+    invoice = models.ForeignKey('store.InVoice', on_delete=models.CASCADE, null=True, blank=True, related_name='transaction')
     payment_method = models.ForeignKey(PaymentMethod, on_delete=models.SET_NULL, null=True)
     amount = models.FloatField()
-    transaction_id = models.CharField(max_length=100, blank=True, null=True)
+    transaction_code = models.CharField(max_length=100, blank=True, null=True)
     status = models.CharField(max_length=30, choices=[
         ('pending', 'Pending'),
         ('completed', 'Completed'),

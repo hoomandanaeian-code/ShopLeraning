@@ -1,0 +1,146 @@
+{% extends 'dashboard_user/base/base_dashboard_user.html' %}
+{% load static %}
+
+{% load custom_filters_admin %}
+
+{% block title %}
+    Dashboard Admin
+{% endblock %}
+
+{% block custom_css %}
+    <link rel="stylesheet" href="{% static 'css/dashboard/user/order_detail_user.css' %}"/>
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+
+{% endblock %}
+
+{% block app_content %}
+
+
+    <div class="invoice-box">
+        <div class="header">
+            <h1 class="logo">Invoice Order</h1>
+            <p>Issued by: Your Company Name</p>
+        </div>
+
+        <div class="details">
+            <p><strong>Order Number:</strong> {{ order.id }}</p>
+            <p><strong>Order date:</strong> {{ order.created_at }}</p>
+            <p><strong>Invoice for:</strong> {{ order.customer.user.first_name }}
+                - {{ order.customer.user.last_name }}
+            </p>
+            <p><strong>Customer Phone Number:</strong> {{ order.customer.user.phone_number }}</p>
+
+        </div>
+
+        <table class="items table table-bordered">
+            <thead>
+            <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for item in order_details %}
+                <tr class="total">
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.product.get_final_price }}</td>
+                    <td>{{ item.order.total_price }}</td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">Invoice This Manager</h3>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table" role="table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Invoice Number --- Status --- Amount --- Time And Date</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for item in order_invoices %}
+                        <tr class="align-middle">
+                            <td>
+                                <div class="accordion-item">
+                                    <h1 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#collapseOne{{ item.id }}" aria-expanded="false"
+                                                aria-controls="collapseOne">
+
+                                            <span class="badge text-bg-secondary  ">{{ item.invoice_number }}</span>
+                                            {% if item.status == 'paid' %}
+                                                <span class="badge text-bg-success m-2 ">{{ item.status }}</span>
+                                            {% else %}
+                                                <span class="badge text-bg-danger m-2 ">{{ item.status }}</span>
+                                            {% endif %}
+                                            <span class="badge text-bg-info ">{{ item.amount }}</span>
+                                            <span class="badge text-bg-primary m-2 ">{{ item.created_at }}</span>
+
+                                        </button>
+                                    </h1>
+
+                                    <div id="collapseOne{{ item.id }}" class="accordion-collapse collapse"
+                                         data-bs-parent="#accordionExample"
+                                         style="">
+                                        <div class="accordion-body">
+                                            <strong>
+                                                {{ item.transaction }}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+                <div class="card-tools col-md-7 mt-2">
+                    <ul class="pagination pagination-sm float-end">
+                        <li class="page-item">
+                            <a class="page-link" href="#">«</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">1</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">»</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p></p>
+        </div>
+    </div>
+
+{% endblock %}

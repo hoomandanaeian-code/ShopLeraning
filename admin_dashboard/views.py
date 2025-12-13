@@ -12,7 +12,7 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, FormView
 from store.models import Order, Customer, VoteProduct, ContactUs, Category, Product, BannerMain, SettingSite, \
     SpecialProduct, Coupon, CategoryDiscount, ProductDiscount
-from store.untils import get_tuple_status, STATUS_CHOICE, display_status
+from store.utils import get_tuple_status, STATUS_CHOICE, display_status
 from users.models import PersonUser
 
 
