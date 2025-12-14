@@ -1,6 +1,7 @@
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from payment.models import Transaction
-from store.models import InVoice, OrderItem
+from store.models import InVoice, OrderItem, Product
 from store.signals import generate_unique_invoice_number, generate_unique_transaction_invoice_number
 
 
@@ -34,3 +35,20 @@ def create_order_item_from_cart(cart_model, order_model):
             quantity=item.quantity,
             price=item.price_item
         )
+
+
+def decrease_stock_cart(product, count):
+    product.stock -= count
+    product.save()
+
+
+def check_stock(product, quantity):
+    if product.stock - quantity >= 0:
+        return True
+    else:
+        return False
+
+
+def increase_stock_cart(product, count):
+    product.stock += count
+    product.save()

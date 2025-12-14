@@ -53,7 +53,8 @@ def get_role_user(user):
     return 'users'
 
 
-def redirect_user_dashboard(request, role):
+def redirect_user_dashboard(request):
+    role = get_role_user(request.user)
     if request.user.is_authenticated:
         if role not in ['users', 'guest']:
             return redirect('dashboard_admin')

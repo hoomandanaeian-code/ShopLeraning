@@ -11,7 +11,6 @@ from users.utils import checkout_redirect_done, merge_session_cart_to_user, get_
 
 
 def show_register(request):
-    role = get_role_user(request.user)
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
@@ -20,14 +19,20 @@ def show_register(request):
                 password=form.cleaned_data['password'],
                 first_name=form.cleaned_data['first_name'],
                 last_name=form.cleaned_data['last_name'],
-                phone_number=form.cleaned_data['phone_number'])
+                phone_number=form.cleaned_data['phone_number'],
+            )
+
             session_before = request.session.session_key
+
             login(request, user)
+
             merge_session_cart_to_user(request, user, session_before)
+
             checkout_redirect_done(request)
+
             messages.error(request, 'Email or Password is Wrong')
-            # return redirect('dashboard_admin')
-            return redirect_user_dashboard(request, role)
+
+            return redirect_user_dashboard(request)
     else:
         form = RegisterForm()
 
@@ -35,26 +40,27 @@ def show_register(request):
 
 
 def show_login(request):
-    role = get_role_user(request.user)
-
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
 
         user = authenticate(request, username=email, password=password)
+
         if user is not None:
             session_before = request.session.session_key
+
             login(request, user)
+
             merge_session_cart_to_user(request, user, session_before)
+
             checkout_redirect_done(request)
 
-            return redirect_user_dashboard(request, role)
+            return redirect_user_dashboard(request)
 
-            # return redirect('dashboard_admin')
         else:
             messages.error(request, 'Email or Password is Wrong')
 
-    return redirect_user_dashboard(request, role)
+    return redirect_user_dashboard(request)
 
 
 class CustomPasswordResetView(PasswordResetView):

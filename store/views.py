@@ -12,7 +12,8 @@ from store.forms import VoteSubmitForm, ContactUsSubmitForm, CheckoutForm
 from store.models import Product, VoteProduct, BannerMain, SpecialProduct, Category, CategoryDiscount, Country, City, \
     Customer
 from django.utils import timezone
-from store.services import create_order_item_from_cart, create_invoices_pending, create_transactions_pending
+from store.services import create_order_item_from_cart, create_invoices_pending, create_transactions_pending, \
+    check_stock
 
 
 # Create your views here.
@@ -203,21 +204,27 @@ def update_cart(request, product_id):
         product = get_object_or_404(Product, id=product_id)
         quantity = request.POST.get('quantity')
 
-        if request.user.is_authenticated:
-            user = request.user
-            session_key = None
-        else:
-            user = None
-            session_key = request.session.session_key
-            if session_key is None:
-                request.session.create()
+        check = check_stock(product, quantity)
+
+        if check:
+            if request.user.is_authenticated:
+                user = request.user
+                session_key = None
+            else:
+                user = None
                 session_key = request.session.session_key
+                if session_key is None:
+                    request.session.create()
+                    session_key = request.session.session_key
 
-        cart, created = Cart.objects.get_or_create(user=user, session_key=session_key)
-        cart_item = CartItem.objects.get(cart=cart, product=product)
+            cart, created = Cart.objects.get_or_create(user=user, session_key=session_key)
+            cart_item = CartItem.objects.get(cart=cart, product=product)
 
-        cart_item.quantity = quantity
-        cart_item.save()
+            cart_item.quantity = quantity
+            cart_item.save()
+
+        else:
+            messages.error(request, 'Not Stock Available.')
 
     return redirect('cart_page')
 
@@ -244,7 +251,7 @@ def checkout_page(request):
 
             invoice = create_invoices_pending(order_model)
 
-            transaction = create_transactions_pending(invoice,order_model)
+            transaction = create_transactions_pending(invoice, order_model)
 
             cart_model.delete()
 
