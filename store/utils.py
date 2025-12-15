@@ -13,3 +13,16 @@ def get_tuple_status():
 
 def display_status(status):
     return STATUS_CHOICE.get(int(status), 'Unknown Status')
+
+def get_user_or_session(request):
+    if request.user.is_authenticated:
+        user = request.user
+        session_key = None
+    else:
+        user = None
+        session_key = request.session.session_key
+        if session_key is None:
+            request.session.create()
+            session_key = request.session.session_key
+
+    return user, session_key

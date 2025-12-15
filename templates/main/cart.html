@@ -13,12 +13,11 @@
 
             <h2 class="fw-bold mb-4">Your Cart</h2>
 
-            <div class="card shadow-sm p-4 mb-4">
+            <div class="card shadow-sm p-4 pb-2 mb-4">
                 {% for item in carts_items %}
                     <form method="post" action="{% url 'update_cart' item.product.id %}"
-                          class="d-flex align-items-center border-bottom py-3">
+                          class="d-flex align-items-center py-3">
                         {% csrf_token %}
-
                         {% if item.image %}
                             <div class="me-3" style="width: 80px;">
                                 <img src="{{ item.image.url }}" class="img-fluid rounded" alt="{{ item.name }}">
@@ -30,9 +29,10 @@
                             </div>
                         {% endif %}
 
+
                         <div class="flex-grow-1 cart_items_container">
                             <h5 class="mb-1 fw-semibold">{{ item.product.name }}</h5>
-                            <p class="mb-1 text-success">${{ item.product.get_final_price }}</p>
+                            <p class="mb-1 text-success">${{ item.price_item }}</p>
 
                             <label class="fw-bold" for="quantity_{{ item.product.id }}">Quantity:</label>
                             <small class="text-muted">
@@ -40,14 +40,32 @@
                                        class="form-control d-inline-block ms-2"
                                        value="{{ item.quantity }}" min="1">
                             </small>
-
                             <button type="submit" class="btn btn-success ">Update</button>
                             <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-danger ">Remove</a>
                         </div>
                     </form>
+
+
+
                 {% empty %}
                     Your Cart Is Empty
                 {% endfor %}
+            </div>
+
+
+            <form method="post" action="{% url 'apply_discount' %}" class="  input-group box-input">
+                {% csrf_token %}
+                <label for="custom-input"></label>
+                <input type="text" id="custom-input" name="discount_code" class="form-control"
+                       placeholder="Enter discount code...">
+                <button type="submit" class="btn btn-secondary w-25">Apply</button>
+            </form>
+            <div class="alert mb-5">
+                {% if messages %}
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
             </div>
 
             <div class="card cart-summary shadow-sm p-4">
@@ -55,9 +73,9 @@
                 <br>
                 <p>Total Items: <span id="total-items">{{ carts_items|length }}</span></p>
                 <p>Total Price: <span id="total-price">${{ cart.get_total_price_cart }}</span></p>
+
                 <a href="{% url 'checkout' %}" class="btn btn-primary w-25 mt-3">Proceed to Checkout</a>
             </div>
         </div>
     </section>
-
 {% endblock %}

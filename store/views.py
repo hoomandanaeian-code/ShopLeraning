@@ -10,10 +10,11 @@ from payment.models import Cart, CartItem, PaymentMethod, ShippingMethod
 from payment.services import get_payment_service
 from store.forms import VoteSubmitForm, ContactUsSubmitForm, CheckoutForm
 from store.models import Product, VoteProduct, BannerMain, SpecialProduct, Category, CategoryDiscount, Country, City, \
-    Customer
+    Customer, Coupon
 from django.utils import timezone
 from store.services import create_order_item_from_cart, create_invoices_pending, create_transactions_pending, \
     check_stock
+from store.utils import get_user_or_session
 
 
 # Create your views here.
@@ -131,7 +132,7 @@ def product_detail_page(request, pk):
                   {
                       'product': product,
                       'range': range(0, 3),
-                      'votes': votes
+                      'votes': votes,
                   })
 
 
@@ -207,16 +208,7 @@ def update_cart(request, product_id):
         check = check_stock(product, quantity)
 
         if check:
-            if request.user.is_authenticated:
-                user = request.user
-                session_key = None
-            else:
-                user = None
-                session_key = request.session.session_key
-                if session_key is None:
-                    request.session.create()
-                    session_key = request.session.session_key
-
+            user, session_key = get_user_or_session(request)
             cart, created = Cart.objects.get_or_create(user=user, session_key=session_key)
             cart_item = CartItem.objects.get(cart=cart, product=product)
 
@@ -225,6 +217,42 @@ def update_cart(request, product_id):
 
         else:
             messages.error(request, 'Not Stock Available.')
+
+    return redirect('cart_page')
+
+
+def apply_discount(request):
+    if request.method == 'POST':
+        discount_code = request.POST.get('discount_code')
+        if not discount_code:
+            messages.error(request, 'Please enter a coupon code.')
+        else:
+            try:
+                coupon = Coupon.objects.get(code=discount_code, is_active=True)
+
+                if coupon.is_valid():
+                    user, session_key = get_user_or_session(request)
+
+                    cart, created = Cart.objects.get_or_create(user=user, session_key=session_key)
+
+                    cart_items = cart.items.all()
+
+                    if not cart.has_applied_coupon:
+                        for cart_item in cart_items:
+                            coupon_discount = coupon.percentage
+                            price = cart_item.price_item
+                            price -= ((coupon_discount * price) / 100)
+                            cart_item.price_item = price
+                            cart_item.save()
+                        messages.error(request, 'Successfully applied discount code.')
+                        cart.has_applied_coupon = True
+                        cart.save()
+                        coupon.increment_use()
+                    else:
+                        messages.error(request, 'This code was use for this cart.')
+
+            except Coupon.DoesNotExist:
+                messages.error(request, 'Invalid Discount code.')
 
     return redirect('cart_page')
 

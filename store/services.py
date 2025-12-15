@@ -1,7 +1,6 @@
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from payment.models import Transaction
-from store.models import InVoice, OrderItem, Product
+from store.models import InVoice, OrderItem
 from store.signals import generate_unique_invoice_number, generate_unique_transaction_invoice_number
 
 

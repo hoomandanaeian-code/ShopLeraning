@@ -8,6 +8,7 @@ class Cart(models.Model):
     session_key = models.CharField(max_length=40, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    has_applied_coupon = models.BooleanField(default=False)
 
     def __str__(self):
         return f'Cart : {self.id} - User: {self.user} - Session: {self.session_key}'
@@ -25,7 +26,7 @@ class CartItem(models.Model):
 
 
     def get_total_price_item(self):
-        return self.product.get_final_price() * self.quantity
+        return self.price_item * self.quantity
 
 
 class ShippingMethod(models.Model):

@@ -7,6 +7,7 @@
     margin-left: 645px;
     width: 165px;
 }
+
 .cart_items_container input {
 
     width: 70px;
@@ -47,4 +48,13 @@
 .btn-primary {
     font-size: 15px;
     padding: 10px 0;
+
 }
+
+#custom-input {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+
+}
+
+/*ui-rounded*/

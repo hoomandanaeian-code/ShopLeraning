@@ -32,7 +32,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        self.refresh_from_db()
+        # self.refresh_from_db()
         self.discount_price = self.get_final_price()
         if self.discount_price == self.price:
             self.discount_price = 0

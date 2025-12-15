@@ -26,7 +26,7 @@ def merge_session_cart_to_user(request, user, session_before=None):
         cart_item, created_items = CartItem.objects.get_or_create(
             cart=user_cart,
             product=item.product,
-            price_item=item.product.get_final_price(),
+            price_item=item.price_item,
             defaults={'quantity': item.quantity}
         )
         if not created_items:

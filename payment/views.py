@@ -2,7 +2,6 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from payment.models import Transaction
 from payment.services import get_payment_service
-from store.models import InVoice
 
 
 def payment_callback(request, transaction_code):

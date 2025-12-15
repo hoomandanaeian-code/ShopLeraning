@@ -53,8 +53,8 @@
                 <tr class="total">
                     <td>{{ item.product.name }}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>{{ item.product.get_final_price }}</td>
-                    <td>{{ item.order.total_price }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.price|multiply:item.quantity }}</td>
                 </tr>
 
             {% endfor %}

@@ -6,8 +6,6 @@ from django.shortcuts import redirect
 from ShopLeraning import settings
 import requests
 from payment.models import Transaction
-from store.models import InVoice
-
 
 def get_payment_service(identifier):
     if identifier == 'paypal':
@@ -161,6 +159,7 @@ class ZarinpalPayment(BasePaymentGateway):
         except requests.exceptions.ConnectionError:
             return JsonResponse({'status': False, 'code': 'connection error'})
 
+
     def verify_payment(self, authority, amount, transaction_code):
         if settings.SANDBOX:
             sandbox = 'sandbox.'
@@ -225,7 +224,7 @@ def pay_fail_general(transaction_code, authority, amount, gateway_response):
     invoice.save()
 
     order = invoice.order
-    order.status = 1
+    order.status = -2
     order.is_paid = False
     order.save()
 
