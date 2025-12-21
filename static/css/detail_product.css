@@ -81,8 +81,9 @@
 
 #img_custom img {
     object-fit: cover;
-    height: 80%;
-    margin-left: 1rem;
+    height: 200px;
+    width: 350px;
+    border-radius: 10px;
 }
 
 #matn-custom {

@@ -117,6 +117,7 @@ def product_page(request):
 
 def product_detail_page(request, pk):
     product = get_object_or_404(Product, id=pk)
+
     if request.method == 'POST':
         forms = VoteSubmitForm(request.POST)
         if forms.is_valid():
