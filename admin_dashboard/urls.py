@@ -4,7 +4,7 @@ from .views import dashboard_admin, new_orders_site, InboxManager, VoteManager, 
     ListOrders, DetailOrderView, update_order_status, search_customers, change_publish_vote, category_delete, \
     delete_product, delete_banner, BannerManagement, create_default_setting, special_products, search_product_item, \
     delete_special_product, get_coupon, coupon_delete, category_discount_delete, category_discount, product_discount, \
-    product_discount_delete
+    product_discount_delete, profile_admin_show, change_profile_admin_new_password
 
 urlpatterns = [
     path('', dashboard_admin, name='dashboard_admin'),
@@ -80,4 +80,7 @@ urlpatterns = [
     path('search_customers', search_customers, name='search_customers'),
     path('search_product_item', search_product_item, name='search_product_item'),
     # ------------------------------------------- End Search -------------------------------------------
+    path('profile_admin_show', profile_admin_show, name='profile_admin_show'),
+    path('change_profile_admin_new_password', change_profile_admin_new_password, name='change_profile_admin_new_password'),
+
 ]

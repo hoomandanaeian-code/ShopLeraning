@@ -90,6 +90,12 @@
     color: #0b0909;
 }
 
+
+#featured-cssssss{
+    justify-items: auto;
+}
+
+
 .featured-css img {
     height: 250px;
     object-fit: cover;

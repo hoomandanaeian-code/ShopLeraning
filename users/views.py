@@ -1,13 +1,13 @@
 from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.views import PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, \
     PasswordResetCompleteView
-from django.shortcuts import render, redirect
+from django.shortcuts import render
 from django.contrib.auth import login, authenticate
 from django.contrib import messages
 from django.urls import reverse_lazy
 from users.forms import RegisterForm
 from users.models import PersonUser
-from users.utils import checkout_redirect_done, merge_session_cart_to_user, get_role_user, redirect_user_dashboard
+from users.utils import merge_session_cart_to_user, redirect_user_dashboard
 
 
 def show_register(request):
@@ -27,8 +27,6 @@ def show_register(request):
             login(request, user)
 
             merge_session_cart_to_user(request, user, session_before)
-
-            checkout_redirect_done(request)
 
             messages.error(request, 'Email or Password is Wrong')
 
@@ -52,8 +50,6 @@ def show_login(request):
             login(request, user)
 
             merge_session_cart_to_user(request, user, session_before)
-
-            checkout_redirect_done(request)
 
             return redirect_user_dashboard(request)
 

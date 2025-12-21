@@ -55,8 +55,12 @@
 
 <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
 <div class="app-wrapper">
+
+
     <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
         <div class="container-fluid">
+            <!--begin::Start Navbar Links-->
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
@@ -64,40 +68,91 @@
                     </a>
                 </li>
                 <li class="nav-item d-none d-md-block">
-                    <a href="#" class="nav-link">Home</a>
+                    <a href="{% url 'home' %}" class="nav-link">Home</a>
                 </li>
             </ul>
 
             <ul class="navbar-nav ms-auto">
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                    <a href="#" class="dropdown-item">
 
-                {% block Notification_admin %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-expanded="false">
-                            <i class="bi bi-bell-fill"></i>
-                            <span class="navbar-badge badge text-bg-warning">15</span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                            <span class="dropdown-item dropdown-header">15 Notifications</span>
-                            <div class="dropdown-divider"></div>
-                            <a href="#" class="dropdown-item">
-                                <i class="bi bi-envelope me-2"></i> 4 new messages
-                                <span class="float-end text-secondary fs-7">3 mins</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="#" class="dropdown-item">
-                                <i class="bi bi-people-fill me-2"></i> 8 friend requests
-                                <span class="float-end text-secondary fs-7">12 hours</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="#" class="dropdown-item">
-                                <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-                                <span class="float-end text-secondary fs-7">2 days</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <img
+                                        src="{% static 'images/shop.png' %}"
+                                        alt="User Avatar"
+                                        class="img-size-50 rounded-circle me-3"
+                                />
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="dropdown-item-title">
+                                    Brad Diesel
+                                    <span class="float-end fs-7 text-danger"
+                                    ><i class="bi bi-star-fill"></i
+                                    ></span>
+                                </h3>
+                                <p class="fs-7">Call me whenever you can...</p>
+                                <p class="fs-7 text-secondary">
+                                    <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                </p>
+                            </div>
                         </div>
-                    </li>
-                {% endblock %}
+                        <!--end::Message-->
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <!--begin::Message-->
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <img
+                                        src="{% static 'images/derakht.png' %}"
+                                        alt="User Avatar"
+                                        class="img-size-50 rounded-circle me-3"
+                                />
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="dropdown-item-title">
+                                    John Pierce
+                                    <span class="float-end fs-7 text-secondary">
+                          <i class="bi bi-star-fill"></i>
+                        </span>
+                                </h3>
+                                <p class="fs-7">I got your message bro</p>
+                                <p class="fs-7 text-secondary">
+                                    <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                </p>
+                            </div>
+                        </div>
+                        <!--end::Message-->
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <!--begin::Message-->
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <img
+                                        src="{% static 'images/derakht.png' %}"
+                                        alt="User Avatar"
+                                        class="img-size-50 rounded-circle me-3"
+                                />
+                            </div>
+                            <div class="flex-grow-1">
+                                <h3 class="dropdown-item-title">
+                                    Nora Silvester
+                                    <span class="float-end fs-7 text-warning">
+                          <i class="bi bi-star-fill"></i>
+                        </span>
+                                </h3>
+                                <p class="fs-7">The subject goes here</p>
+                                <p class="fs-7 text-secondary">
+                                    <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
+                </div>
 
 
                 <li class="nav-item">
@@ -106,7 +161,6 @@
                         <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
                     </a>
                 </li>
-
 
                 <li class="nav-item dropdown user-menu">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
@@ -120,7 +174,7 @@
                     <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                         <li class="user-header text-bg-primary">
                             <img
-                                    src="{% static 'images/derakht.png' %}"
+                                    src="{% static 'images/shop.png' %}"
                                     class="rounded-circle shadow"
                                     alt="User Image"
                             />
@@ -130,7 +184,7 @@
                         </li>
 
                         <li class="user-footer">
-                            <a href="#" class="btn btn-default btn-flat">Profile</a>
+                            <a href="{% url 'profile_admin_show' %}" class="btn btn-default btn-flat">Profile</a>
                             <a href="{% url 'sign_out_admin' %}" class="btn btn-default btn-flat float-end">Sign out</a>
                         </li>
                     </ul>
@@ -143,7 +197,7 @@
         <div class="sidebar-brand">
             <a href="{% url 'home' %}" class="brand-link">
                 <img
-                        src="{% static 'images/derakht.png' %}"
+                        src="{% static 'images/shop.png' %}"
                         alt="Shop learning"
                         class="brand-image opacity-75 shadow rounded-5"
                 />
@@ -170,6 +224,14 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
+                    
+                    {# Dashboard User #}
+                    <li class="nav-item">
+                        <a href="{% url 'dashboard_user' %}" class="nav-link">
+                            <i class="nav-icon bi bi-speedometer"></i>
+                            <p>Dashboard User</p>
+                        </a>
+                    </li>
 
                     {# User #}
                     <li class="nav-item">
@@ -191,6 +253,7 @@
                         </ul>
 
                     </li>
+                    
                     {# Discount Management #}
                     <li class="nav-item">
                         <a href="#" class="nav-link">

@@ -1,0 +1,102 @@
+{% extends 'dashboard_user/base/base_dashboard_user.html' %}
+
+{% block title %}
+    Dashboard U
+{% endblock %}
+
+{% block meta_data %}
+    <meta name="title" content="Dashboard Admin"/>
+    <meta name="author" content="Hooman"/>
+    <meta name="description" content="Dashboard Admin Fully accessible with WCAG 2.1 AA compliance."/>
+    <meta name="keywords" content="dashboard,AdminLte"/>
+{% endblock %}
+
+{% block app_content %}
+
+    <div class="col-md-12 p-3">
+        <!-- User Registration Form -->
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title me-1">User information & Change information </h3>
+                <h6> (if needed)</h6>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body">
+                    <div class="form-group mt-3">
+                        <label for="first_name">First Name</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name"
+                               value="{{ forms.first_name.value | default_if_none:'' }}"
+                               placeholder="Enter first name">
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name"
+                               value="{{ forms.last_name.value | default_if_none:'' }}"
+                               placeholder="Enter last name">
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label for="mobile">Mobile</label>
+                        <input type="text" class="form-control" id="mobile" name="phone_number"
+                               value="{{ forms.phone_number.value | default_if_none:'' }}"
+                               placeholder="Enter mobile number">
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label for="email">Email address</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ forms.email.value | default_if_none:'' }}"
+                               placeholder="Enter email">
+                    </div>
+                </div>
+                <!-- /.card-body -->
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Change Password Form -->
+        <div class="card card-secondary mt-4">
+            <div class="card-header">
+                <h3 class="card-title">Change Password</h3>
+            </div>
+
+            <form method="post" action="{% url 'change_profile_new_password' %}">
+                {% csrf_token %}
+                <div class="card-body">
+                    <div class="form-group mt-1 mb-3">
+                        <label for="new_password">Password</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password"
+                               placeholder="Enter new password">
+                    </div>
+
+                    <div class="form-group mt-3 mb-3">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                               placeholder="Repeat new password">
+                    </div>
+                </div>
+                <!-- /.card-body -->
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="text-primary mt-3 ms-3">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+
+
+
+{% endblock %}

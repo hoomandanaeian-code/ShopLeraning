@@ -15,6 +15,12 @@ body {
 
 }
 
+
+#custom_invoice {
+    background-color: #83c1f1;
+}
+
+
 .logo {
     font-size: 28px;
     font-weight: bold;
@@ -36,8 +42,7 @@ body {
 
 .items {
     width: 100%;
-    border-collapse: collapse;
-
+    border-radius: 1px ;
 }
 
 .items th {

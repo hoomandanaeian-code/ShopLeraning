@@ -5,7 +5,7 @@ from users.models import PersonUser
 
 
 class Customer(models.Model):
-    user = models.OneToOneField(PersonUser, on_delete=models.CASCADE, null=True, blank=True)
+    user = models.OneToOneField(PersonUser, on_delete=models.CASCADE, null=True, blank=True,related_name='customer')
     phone = models.CharField(max_length=50)
     address = models.TextField()
 
@@ -32,8 +32,7 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        # self.refresh_from_db()
-        self.discount_price = self.get_final_price()
+        self.discount_price = self.get_final_price(None, False)
         if self.discount_price == self.price:
             self.discount_price = 0
         super().save(*args, **kwargs)
@@ -41,9 +40,12 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
-    def get_final_price(self, coupon_code=None):
+    def get_final_price(self, coupon_code=None, refresh_db=True):
+        if refresh_db:
+            self.refresh_from_db()
+
         final_price = self.price
-        # Product Discount
+
         try:
             product_discount = self.product_discount
             if product_discount:
@@ -52,7 +54,6 @@ class Product(models.Model):
         except ProductDiscount.DoesNotExist:
             pass
 
-        # Product Discount
         try:
             category_discount = self.category.category_discount
             if category_discount:
@@ -86,6 +87,12 @@ class Product(models.Model):
         if self.price > last_price:
             return True
         return False
+
+    def calculate_discount_percentage(self):
+        price1 = self.price
+        price2 = self.get_final_price()
+        result = ((price1 - price2) / price1) * 100
+        return result
 
 
 class SpecialProduct(models.Model):
@@ -196,9 +203,9 @@ class Order(models.Model):
     status = models.IntegerField(default=-1)
     note = models.CharField(blank=True, null=True)
     method_auto = models.BooleanField(default=True)
-    address_line = models.CharField(max_length=250,null=True, blank=True)
-    city = models.ForeignKey(City, on_delete=models.SET_NULL, related_name='orders_city',null=True)
-    postal_code = models.CharField(max_length=20,null=True, blank=True)
+    address_line = models.CharField(max_length=250, null=True, blank=True)
+    city = models.ForeignKey(City, on_delete=models.SET_NULL, related_name='orders_city', null=True)
+    postal_code = models.CharField(max_length=20, null=True, blank=True)
 
     shipping_method = models.ForeignKey('payment.ShippingMethod', on_delete=models.SET_NULL, null=True,
                                         related_name='orders_shipping_method')
@@ -207,6 +214,14 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Order is:{self.id}'
+
+    def get_status_order(self):
+        if self.status == 1:
+            return 'paid'
+        elif self.status == -2:
+            return 'failed'
+        else:
+            return 'uncompleted failed'
 
 
 class InVoice(models.Model):

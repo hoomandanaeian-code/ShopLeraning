@@ -25,14 +25,23 @@
     <div class="invoice-box">
         <div class="header">
             <h1 class="logo">Invoice</h1>
-            <p>Issued by: Your Company Name</p>
+            <strong>Issued by: </strong>
+            <span>Your Company Name</span>
         </div>
 
         <div class="details">
             <p><strong>Invoice Number:</strong> {{ order.id }}</p>
             <p><strong>Invoice date:</strong> {{ order.created_at }}</p>
-            <p><strong>Billed to:</strong> {{ order.customer.user.first_name }} - {{ order.customer.user.last_name }}</p>
+            <p><strong>Billed to:</strong> {{ order.customer.user.first_name }} - {{ order.customer.user.last_name }}
+            </p>
             <p><strong>Customer Phone Number:</strong> {{ order.customer.user.phone_number }}</p>
+
+            {#************************************#}
+            <p><strong>Customer Address:</strong>{{ order.city.country }} -- {{ order.city.name }}
+                -- {{ order.address_line }} -- {{ order.postal_code }}</p>
+            <p><strong>Shipping Method :</strong>{{ order.shipping_method.name }}</p>
+            {#************************************#}
+
         </div>
 
         <table class="items table table-bordered">
@@ -50,9 +59,8 @@
                 <tr class="total">
                     <td>{{ item.product.name }}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>{{ item.product.price }}</td>
-                    <td>{{ item.product.price|multiply:item.quantity }}</td>
-                
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.price | multiply:item.quantity }}</td>
                 </tr>
 
             {% endfor %}
@@ -61,22 +69,65 @@
 
         </table>
 
-        <div class="payment">
-            <strong>Payment Information:</strong><br>
-            Bank Name: Bank of America<br>
-            Account Name: & Fashion<br>
-            Account Number: 123456789<br>
-            SWIFT Code: BOFAUS3N<br>
-            Bank Address: 1234 Main Street, Beverly Hills, CA, USA 90210
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">Invoice This Manager</h3>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table" role="table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Invoice Number --- Status --- Amount --- Time And Date</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for item in order_invoices %}
+                        <tr class="align-middle">
+                            <td>
+                                <div class="accordion-item">
+                                    <h1 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#collapseOne{{ item.id }}" aria-expanded="false"
+                                                aria-controls="collapseOne">
+
+                                            <span class="badge text-bg-secondary  ">{{ item.invoice_number }}</span>
+                                            {% if item.status == 'paid' %}
+                                                <span class="badge text-bg-success m-2 ">{{ item.status }}</span>
+                                            {% else %}
+                                                <span class="badge text-bg-danger m-2 ">{{ item.status }}</span>
+                                            {% endif %}
+
+                                            <span class="badge text-bg-info ">{{ item.amount }}</span>
+                                            <span class="badge text-bg-primary m-2 ">{{ item.created_at }}</span>
+
+                                        </button>
+                                    </h1>
+
+                                    <div id="collapseOne{{ item.id }}" class="accordion-collapse collapse"
+                                         data-bs-parent="#accordionExample"
+                                         style="">
+                                        <div class="accordion-body">
+                                            {% for i in item.transaction.all %}
+                                                <strong>Payment gateway: </strong>
+                                                <span>{{ i.payment_method.identifier }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
         </div>
 
-        <div class="signature">
-            <p><br></p>
-        </div>
-
-        <div class="footer">
-            <p></p>
-        </div>
     </div>
 
 {% endblock %}

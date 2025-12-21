@@ -57,7 +57,7 @@
     {#----------------------Offers----------------------#}
     <section class="special-offers py-5" id="special-offers">
         <div class="container">
-            <h1 class="text-center  fw-bold text-glow">Our Special Products</h1>
+            <h1 class="text-center fw-bold text-glow">Our Special Products</h1>
             <p class="text-center mb-5 fw-bold text-muted">View Our Special Products With Amazing Price</p>
             <div class="row g-4 justify-content-center">
                 {% for item in specials %}
@@ -110,9 +110,9 @@
     {#----------------------Offers----------------------#}
 
     <!------------ Featured Products -------------------->
-    <section class="py-5 featured-css">
+    <section class="py-5 featured-css ">
         <div class="container">
-            <h1 class="mb-5 text-center fw-bold text-dark">Our Featured Products</h1>
+            <h1 class="mb-5 text-center fw-bold text-dark">Discounted Categories</h1>
             <div class="row g-4">
                 {% for item in category_discount %}
                     <div class="col-md-4 featured-css">
@@ -156,7 +156,7 @@
                                      alt="category_image">
                                 <i class="bi bi-cpu fs-1 mb-2 text-gradient"></i>
                                 <h3 class="fw-semibold mb-2  mt-2 text-dark">{{ item.name }}</h3>
-                                <a href="#" class="btn btn-outline-primary rounded-4 mt-4 mb-5">Show Products</a>
+                                <a href="{% url 'product' %}?category={{ item.id }}" class="btn btn-outline-primary rounded-4 mt-4 mb-5">Show Products</a>
                             </div>
                         </div>
                     {% endfor %}

@@ -6,6 +6,27 @@ from django.shortcuts import redirect
 from ShopLeraning import settings
 import requests
 from payment.models import Transaction
+from django.db import transaction
+from store.models import Product
+
+
+def decrease_stock_product(product, count):
+    with transaction.atomic():
+        product = Product.objects.select_for_update().get(pk=product.id)
+        if product.stock < count:
+            raise ValueError('Not enough stock available')
+
+        product.stock -= int(count)
+        product.save(update_fields=['stock'])
+
+
+def decrease_stock_from_order(order):
+    for order_item in order.detail.all():
+        product = order_item.product
+        quantity = order_item.quantity
+        decrease_stock_product(product, quantity)
+
+
 
 def get_payment_service(identifier):
     if identifier == 'paypal':
@@ -152,12 +173,15 @@ class ZarinpalPayment(BasePaymentGateway):
                     return redirect(ZP_API_STARTPAY + str(response['data']['authority']))
                 else:
                     return JsonResponse({'status': False, 'code': str(response['Status'])})
-            return response
+            else:
+                return JsonResponse({'status':response.json()})
 
         except requests.exceptions.Timeout:
             return JsonResponse({'status': False, 'code': 'timeout'})
         except requests.exceptions.ConnectionError:
             return JsonResponse({'status': False, 'code': 'connection error'})
+        except Exception as e:
+            return JsonResponse({'status': False, 'code': e})
 
 
     def verify_payment(self, authority, amount, transaction_code):
@@ -184,8 +208,10 @@ class ZarinpalPayment(BasePaymentGateway):
         try:
             response = requests.post(ZP_API_VERIFY, data=data, headers=headers, timeout=10)
             result = response.json()
+
             if result['data']['code']:
-                if result['data']['code'] == 100:
+                code = result['data']['code']
+                if code in [100,101]:
                     return True, result
                 else:
                     return False, result
@@ -210,7 +236,9 @@ def pay_success_general(transaction_code, amount, gateway_response):
     order.status = 1
     order.is_paid = True
     order.save()
-
+    code = gateway_response['data']['code']
+    if code and code == 100:
+        decrease_stock_from_order(order)
 
 # ------------------------------------------------------------------------------
 

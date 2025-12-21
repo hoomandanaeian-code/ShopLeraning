@@ -41,14 +41,16 @@
                                        value="{{ item.quantity }}" min="1">
                             </small>
                             <button type="submit" class="btn btn-success ">Update</button>
-                            <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-danger ">Remove</a>
+                            <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger ">Remove</a>
                         </div>
                     </form>
 
 
 
                 {% empty %}
-                    Your Cart Is Empty
+                    <div class=" pb-3 ">
+                        Your Cart Is Empty
+                    </div>
                 {% endfor %}
             </div>
 

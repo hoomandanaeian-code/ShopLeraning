@@ -6,8 +6,9 @@ body {
 }
 
 .invoice-box {
-    max-width: 800px;
+    max-width: 1000px;
     margin: auto;
+    margin-left: 45px;
     padding: 30px;
     background: #fff;
     border: 1px solid #eee;

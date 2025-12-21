@@ -5,19 +5,16 @@ from django.contrib import messages
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.db.models import Q, F, Case, When, FloatField
 from django.shortcuts import render, get_object_or_404
-from django.urls import reverse
 from payment.models import Cart, CartItem, PaymentMethod, ShippingMethod
-from payment.services import get_payment_service
+
 from store.forms import VoteSubmitForm, ContactUsSubmitForm, CheckoutForm
 from store.models import Product, VoteProduct, BannerMain, SpecialProduct, Category, CategoryDiscount, Country, City, \
     Customer, Coupon
 from django.utils import timezone
-from store.services import create_order_item_from_cart, create_invoices_pending, create_transactions_pending, \
-    check_stock
+from store.services import check_stock, init_checkout_cart, init_checkout_payment_cart, cart_items_is_empty
 from store.utils import get_user_or_session
 
 
-# Create your views here.
 def home_page(request):
     now = timezone.now()
     categories = Category.objects.all()
@@ -34,8 +31,12 @@ def home_page(request):
         end_date__gt=now
     )
 
-    return render(request, 'main/home_store.html', {'banners': banners, 'specials': specials, 'categories': categories,
-                                                    'category_discount': category_discount})
+    return render(request, 'main/home_store.html', {
+        'banners': banners,
+        'specials': specials,
+        'categories': categories,
+        'category_discount': category_discount
+    })
 
 
 def contact_page(request):
@@ -171,7 +172,8 @@ def add_to_cart(request, product_id):
         cart, created = Cart.objects.get_or_create(session_key=session_key)
 
     cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product,
-                                                        price_item=product.get_final_price())
+                                                        price_item=product.get_final_price(None))
+
     if not created:
         cart_item.quantity += 1
         cart_item.save()
@@ -179,24 +181,9 @@ def add_to_cart(request, product_id):
     return redirect('cart_page')
 
 
-def remove_from_cart(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
-    if request.user.is_authenticated:
-        cart, created = Cart.objects.get_or_create(user=request.user)
-    else:
-        middleware = SessionMiddleware(lambda req: None)
-        middleware.process_request(request)
-        request.session.save()
-        session_key = request.session.session_key
-
-        cart, created = Cart.objects.get_or_create(session_key=session_key)
-
-    try:
-        cart_item = CartItem.objects.get(cart=cart, product=product)
-        cart_item.delete()
-    except CartItem.DoesNotExist:
-        pass
-
+def remove_from_cart(request, cart_item_id):
+    cart_item = get_object_or_404(CartItem, id=cart_item_id)
+    cart_item.delete()
     return redirect('cart_page')
 
 
@@ -262,38 +249,26 @@ def checkout_page(request):
         request.session['checkout_redirect'] = True
         return redirect('show_login')
 
-    customer, created = Customer.objects.get_or_create(user=request.user)
-
     cart_model, created_cart = Cart.objects.get_or_create(user=request.user)
 
+    try:
+        cart_items_is_empty(cart_model)
+    except ValueError :
+        return redirect('cart_page')
+
+    customer, created = Customer.objects.get_or_create(user=request.user)
     if request.method == 'POST':
         form = CheckoutForm(request.POST, customer=customer)
         if form.is_valid():
-            order_model = form.save(commit=False)
-            total_price = sum(item.get_total_price_item() for item in cart_model.items.all())
-            order_model.total_price = total_price
+            # Create Order, Invoice, Transaction
+            try:
+                order_model, invoice, transaction_model = init_checkout_cart(form, cart_model)
+                # Gateway
+                redirect_url = init_checkout_payment_cart(request, order_model, transaction_model)
+                return redirect_url
 
-            order_model.save()
-
-            create_order_item_from_cart(cart_model, order_model)
-
-            invoice = create_invoices_pending(order_model)
-
-            transaction = create_transactions_pending(invoice, order_model)
-
-            cart_model.delete()
-
-            payment_method_identifier = order_model.payment_method.identifier
-            gateway = get_payment_service(payment_method_identifier)
-
-            callback_url = request.build_absolute_uri(reverse('payment_callback', args=[transaction.transaction_code]))
-
-            redirect_url = gateway.initiate_payment(
-                amount=transaction.amount,
-                transaction_code=transaction.transaction_code,
-                return_url=callback_url,
-            )
-            return redirect_url
+            except ValueError :
+                redirect('cart_page')
         else:
             print(form.errors)
 

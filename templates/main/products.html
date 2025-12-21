@@ -12,7 +12,7 @@
 
 {% block content %}
 
-    <!-- Products Page -->
+    <!-- Products PaFge -->
     <div class="products-section mt-4">
         <div class="row">
             <!-- Filter Sidebar -->
@@ -74,64 +74,88 @@
             </div>
 
             <!-- Products Grid -->
-            <div class="col-md-8">
-                <form method="get">
-                    {% if request.GET.category %}
-                        <input type="hidden" name="category" value="{{ request.GET.category }}">
-                    {% endif %}
+            <div class="col-md-8 w-75">
 
-                    {% if request.GET.min_price %}
-                        <input type="hidden" name="min_price" value="{{ request.GET.min_price }}">
-                    {% endif %}
-
-                    {% if request.GET.max_price %}
-                        <input type="hidden" name="max_price" value="{{ request.GET.max_price }}">
-                    {% endif %}
-
-                    {% if request.GET.page %}
-                        <input type="hidden" name="page" value="{{ request.GET.page }}">
-                    {% endif %}
-
-                    <div class="sorting-section mb-3">
-                        <h4 class="">Sort by:</h4>
-                        <select id="sort-products" class="form-control" name="sort_by" onchange="this.form.submit()">
-                            <option value="default" {% if request.GET.sort_by == 'default' %}selected{% endif %}>
-                                Default
-                            </option>
-                        
-                            <option value="price_asc" {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>
-                                Price: Low to High
-                            </option>
-                        
-                            <option value="price_desc" {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>
-                                Price: High to Low
-                            </option>
-                        
-                            <option value="newest" {% if request.GET.sort_by == 'newest' %}selected{% endif %}>
-                                Newest
-                            </option>
-                        </select>
-                    </div>
-                </form>
 
                 <div class="row g-4">
+
+                    <form method="get">
+                        {% if request.GET.category %}
+                            <input type="hidden" name="category" value="{{ request.GET.category }}">
+                        {% endif %}
+
+                        {% if request.GET.min_price %}
+                            <input type="hidden" name="min_price" value="{{ request.GET.min_price }}">
+                        {% endif %}
+
+                        {% if request.GET.max_price %}
+                            <input type="hidden" name="max_price" value="{{ request.GET.max_price }}">
+                        {% endif %}
+
+                        {% if request.GET.page %}
+                            <input type="hidden" name="page" value="{{ request.GET.page }}">
+                        {% endif %}
+
+                        <div class="sorting-section mb-3">
+                            <h4 class="">Sort by:</h4>
+                            <select id="sort-products" class="form-control" name="sort_by"
+                                    onchange="this.form.submit()">
+                                <option value="default" {% if request.GET.sort_by == 'default' %}selected{% endif %}>
+                                    Default
+                                </option>
+
+                                <option value="price_asc"
+                                        {% if request.GET.sort_by == 'price_asc' %}selected{% endif %}>
+                                    Price: Low to High
+                                </option>
+
+                                <option value="price_desc"
+                                        {% if request.GET.sort_by == 'price_desc' %}selected{% endif %}>
+                                    Price: High to Low
+                                </option>
+
+                                <option value="newest" {% if request.GET.sort_by == 'newest' %}selected{% endif %}>
+                                    Newest
+                                </option>
+                            </select>
+                        </div>
+                    </form>
+
                     {% if products %}
                         {% for item in products %}
-                            <div class="col-6 col-md-4">
-                                <div class="card h-100 shadow-sm product-card">
+                            <div class="col-6 col-md-3">
+                                <div class="card h-100 shadow-sm product-card border-0 rounded-4 overflow-hidden">
                                     <a href="{% url 'detail_product' item.id %}" class="text-decoration-none">
                                         {% if item.image %}
-                                            <img src="{{ item.image.url }}" class="card-img-top" alt="Product">
+                                            <img src="{{ item.image.url }}" class="card-img-top product-img"
+                                                 alt="Product">
                                         {% else %}
-                                            <img src="{% static 'images/shop.png' %}" class="card-img-top"
+                                            <img src="{% static 'images/shop.png' %}" class="card-img-top product-img"
                                                  alt="Product">
                                         {% endif %}
                                     </a>
                                     <div class="card-body text-center">
-                                        <h6 class="fw-semibold">{{ item.name }}</h6>
-                                        <p class="text-muted small">{{ item.get_final_price }}</p>
+                                        <h6 class="fw-semibold mb-2">{{ item.name }}</h6>
+
+                                        {% if item.get_final_price < item.price %}
+                                            <p class="mb-4 mt-5">
+                                                <span class="text-danger text-decoration-line-through small">
+                                                    ${{ item.price }}
+                                                </span>
+                                                <span class="text-success fw-bold ms-2">
+                                                    ${{ item.get_final_price }}
+                                                </span>
+
+                                                <span class="badge bg-danger rounded-pill ms-2">
+                                                    <i class="bi bi-tag-fill"></i> %{{ item.calculate_discount_percentage }} Off
+                                                </span>
+                                            </p>
+                                        {% else %}
+                                            <p class="text-dark small mb-4 mt-5 fw-bold">${{ item.price }}</p>
+                                        {% endif %}
+
                                         <a href="{% url 'add_to_cart' item.id %}"
-                                           class="btn btn-primary btn-sm rounded-pill px-3">Add to Cart</a>
+                                           class="btn btn-gradient btn-sm rounded-pill px-3 mt-2 mb-2">Add to Cart</a>
                                     </div>
                                 </div>
                             </div>
@@ -140,6 +164,8 @@
                         <p class="text-center text-muted">No products available.</p>
                     {% endif %}
                 </div>
+
+
             </div>
         </div>
     </div>

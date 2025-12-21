@@ -8,6 +8,9 @@
 {% endblock %}
 
 {% block custom_css %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
     <link rel="stylesheet" href="{% static 'css/dashboard/user/order_detail_user.css' %}"/>
 {% endblock %}
 
@@ -22,7 +25,7 @@
 {% block app_content %}
 
 
-    <div class="invoice-box">
+    <div class="invoice-box" id="content">
         <div class="header">
             <h1 class="logo">Detail Order</h1>
             <p><strong>Issued by: </strong>Shop Learning</p>
@@ -35,13 +38,16 @@
                 - {{ order.customer.user.last_name }}
             </p>
             <p><strong>Customer Phone Number:</strong> {{ order.customer.user.phone_number }}</p>
+            <p><strong>Customer Address: </strong> {{ order.city.country }} -- {{ order.city.name }}
+                -- {{ order.address_line }} -- {{ order.postal_code }}</p>
+            <p><strong>Shipping Method:</strong> {{ order.shipping_method.name }}</p>
 
         </div>
 
         <table class="items table table-bordered">
             <thead>
             <tr>
-                <th>Item</th>
+                <th>Product</th>
                 <th>Quantity</th>
                 <th>Unit Price</th>
                 <th>Total</th>
@@ -53,8 +59,8 @@
                 <tr class="total">
                     <td>{{ item.product.name }}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>{{ item.price }}</td>
-                    <td>{{ item.price|multiply:item.quantity }}</td>
+                    <td>{{ item.price }} $</td>
+                    <td>{{ item.price | multiply:item.quantity }} $</td>
                 </tr>
 
             {% endfor %}
@@ -63,8 +69,8 @@
 
         </table>
 
-        <div class="card mb-4">
-            <div class="card-header">
+        <div class="card mt-5 mb-4">
+            <div class="card-header" id="custom_invoice">
                 <h3 class="card-title">Invoice This Manager</h3>
             </div>
 
@@ -93,7 +99,7 @@
                                             {% else %}
                                                 <span class="badge text-bg-danger m-2 ">{{ item.status }}</span>
                                             {% endif %}
-                                            <span class="badge text-bg-info ">{{ item.amount }}</span>
+                                            <span class="badge text-bg-info ">{{ item.amount }} $</span>
                                             <span class="badge text-bg-primary m-2 ">{{ item.created_at }}</span>
 
                                         </button>
@@ -103,9 +109,12 @@
                                          data-bs-parent="#accordionExample"
                                          style="">
                                         <div class="accordion-body">
-                                            <strong>
-                                                {{ item.transaction }}
-                                            </strong>
+                                            {% for item in item.transaction.all %}
+                                                <strong>
+                                                    Payment Method:
+                                                </strong>
+                                                <span>{{ item.payment_method.identifier }}</span>
+                                            {% endfor %}
                                         </div>
                                     </div>
                                 </div>
@@ -116,31 +125,52 @@
                     </tbody>
 
                 </table>
-                <div class="card-tools col-md-7 mt-2">
-                    <ul class="pagination pagination-sm float-end">
-                        <li class="page-item">
-                            <a class="page-link" href="#">«</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">1</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">2</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">3</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="#">»</a>
-                        </li>
-                    </ul>
-                </div>
+
             </div>
         </div>
 
         <div class="footer">
             <p></p>
+
+            <button class="btn btn-outline-primary" id="download-btn">Print as pdf</button>
+
         </div>
     </div>
 
 {% endblock %}
+
+{% block custom_js %}
+
+    <script>
+        document.getElementById('download-btn').addEventListener('click', async () => {
+            const content = document.getElementById('content')
+            try {
+                const canvas = await html2canvas(content, {scale: 1})
+                const imgData = canvas.toDataURL('image/png')
+                const { jsPDF } = window.jspdf
+                const pdf = new jsPDF('p', 'mm', 'a4')
+
+                const pdfWidth = pdf.internal.pageSize.getWidth()
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
+                pdf.save('sample.pdf')
+
+            } catch (e) {
+                console.error('Error in writhing PDF: ', e)
+            }
+
+        })
+    </script>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+

@@ -1,35 +1,48 @@
 import os
+from admin_dashboard.decorator import is_superuser_required, SuperUserRequiredMixin
 from admin_dashboard.forms import OrderStatusForm, CategoryForm, ProductForm, BannerForm, SpecialProductsForm, \
-    CouponForm, CategoryDiscountForm, ProductDiscountForm
+    CouponForm, CategoryDiscountForm, ProductDiscountForm, AdminForm, PasswordAdminForm
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse, JsonResponse
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, FormView
 from store.models import Order, Customer, VoteProduct, ContactUs, Category, Product, BannerMain, SettingSite, \
     SpecialProduct, Coupon, CategoryDiscount, ProductDiscount
 from store.utils import get_tuple_status, STATUS_CHOICE, display_status
 from users.models import PersonUser
+from admin_dashboard.utils import get_total_product, get_total_members, get_total_orders, get_list_orders
 
 
+@is_superuser_required
 def sign_out_admin(request):
     logout(request)
     return redirect('home')
 
-
-@login_required(login_url='/')
+@is_superuser_required
 def dashboard_admin(request):
-    return render(request, 'dashboard_admin/dashboard_main.html')
+    total_product = get_total_product()
+    total_orders = get_total_orders()
+    total_members = get_total_members()
+    list_orders = get_list_orders()
+    context = {
+        'total_product': total_product,
+        'total_members': total_members,
+        'total_orders': total_orders,
+        'list_orders': list_orders,
+    }
+
+    return render(request, 'dashboard_admin/dashboard_main.html', context)
 
 
 # ------------------------------------------------------------------------------------------------
 
 
-class ListUsers(ListView):
+class ListUsers(SuperUserRequiredMixin, ListView):
     model = PersonUser
     template_name = 'dashboard_admin/list_users.html'
     paginate_by = 10
@@ -38,10 +51,10 @@ class ListUsers(ListView):
 
 # ------------------------------------------------------------------------------------------------
 
-class ListOrders(ListView):
+class ListOrders(SuperUserRequiredMixin, ListView):
     model = Order
     template_name = 'dashboard_admin/all_orders_site.html'
-    paginate_by = 10
+    paginate_by = 5
     context_object_name = 'orders'
 
     def get_context_data(self, **kwargs):
@@ -50,6 +63,7 @@ class ListOrders(ListView):
         return context
 
 
+@is_superuser_required
 def update_order_status(request):
     if request.method == 'POST':
         form = OrderStatusForm(request.POST)
@@ -64,7 +78,7 @@ def update_order_status(request):
     return redirect('all_orders_site')
 
 
-class DetailOrderView(DetailView):
+class DetailOrderView(SuperUserRequiredMixin, DetailView):
     model = Order
     template_name = 'dashboard_admin/detail_order.html'
     context_object_name = 'order'
@@ -72,12 +86,13 @@ class DetailOrderView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         order = self.get_object()
+        context['order_invoices'] = order.invoices.all()
         context['order_details'] = order.detail.all()
         return context
 
 
 # ------------------------------------------------------------------------------------------------
-
+@is_superuser_required
 def search_customers(request):
     if request.method == 'GET':
         query = request.GET.get('q', '')
@@ -96,6 +111,7 @@ def search_customers(request):
         return JsonResponse(result, safe=False)
 
 
+@is_superuser_required
 def search_product_item(request):
     if request.method == 'GET':
         query = request.GET.get('q', '')
@@ -116,7 +132,7 @@ def search_product_item(request):
 
 # ------------------------------------------------------------------------------------------------
 
-
+@is_superuser_required
 def new_orders_site(request):
     if request.method == 'POST':
         customer_id = request.POST.get('customer')
@@ -135,15 +151,14 @@ def new_orders_site(request):
 
         try:
             customer = Customer.objects.get(id=customer_id)
-            order = Order.objects.create(
+            Order.objects.create(
                 customer=customer,
                 note=order_notes,
                 status=status,
                 is_paid=is_paid,
                 method_auto=manual
             )
-            for item in order_items:
-                print('Item: ', item)
+
         except ValueError as e:
             print(e)
 
@@ -154,8 +169,8 @@ def new_orders_site(request):
 # ------------------------------------------------------------------------------------------------
 
 
-class InboxManager(ListView):
-    paginate_by = 10
+class InboxManager(SuperUserRequiredMixin, ListView):
+    paginate_by = 4
     context_object_name = 'inboxes'
     model = ContactUs
     template_name = 'dashboard_admin/inbox_show.html'
@@ -163,13 +178,14 @@ class InboxManager(ListView):
 
 # ------------------------------------------------------------------------------------------------
 
-class VoteManager(ListView):
+class VoteManager(SuperUserRequiredMixin, ListView):
     paginate_by = 10
     context_object_name = 'votes'
     model = VoteProduct
     template_name = 'dashboard_admin/vote_manager.html'
 
 
+@is_superuser_required
 def change_publish_vote(request, pk):
     vote = get_object_or_404(VoteProduct, pk=pk)
     vote.is_publish = not vote.is_publish
@@ -181,7 +197,7 @@ def change_publish_vote(request, pk):
 # ------------------------------------------------------------------------------------------------
 
 
-class BannerManagement(ListView, FormView):
+class BannerManagement(SuperUserRequiredMixin, ListView, FormView):
     context_object_name = 'banners'
     model = BannerMain
     form_class = BannerForm
@@ -205,6 +221,7 @@ class BannerManagement(ListView, FormView):
             return self.form_invalid(forms)
 
 
+@is_superuser_required
 def delete_banner(request, pk):
     banner = get_object_or_404(BannerMain, id=pk)
     banner.delete()
@@ -213,13 +230,14 @@ def delete_banner(request, pk):
 
 # ------------------------------------------------------------------------------------------------
 
-class CategoryList(ListView):
+class CategoryList(SuperUserRequiredMixin, ListView):
     paginate_by = 10
     context_object_name = 'all_category'
     model = Category
     template_name = 'dashboard_admin/category_list.html'
 
 
+@is_superuser_required
 def category_add(request, id=None):
     if id:
         category_object = get_object_or_404(Category, id=id)
@@ -240,6 +258,7 @@ def category_add(request, id=None):
     return render(request, 'dashboard_admin/category_add.html', {'all_category': all_category, 'forms': forms})
 
 
+@is_superuser_required
 def category_delete(request, pk):
     category = get_object_or_404(Category, id=pk)
     if category.image:
@@ -251,13 +270,14 @@ def category_delete(request, pk):
 
 
 # ------------------------------------------------------------------------------------------------
-class ProductList(ListView):
+class ProductList(SuperUserRequiredMixin, ListView):
     paginate_by = 10
     context_object_name = 'products'
     model = Product
     template_name = 'dashboard_admin/product_list.html'
 
 
+@is_superuser_required
 def product_add(request, id=None):
     category = Category.objects.all()
     if id:
@@ -278,6 +298,7 @@ def product_add(request, id=None):
     return render(request, 'dashboard_admin/product_add.html', {'category': category, 'forms': forms})
 
 
+@is_superuser_required
 def delete_product(request, pk):
     product = get_object_or_404(Product, id=pk)
     if product.image:
@@ -289,7 +310,7 @@ def delete_product(request, pk):
 
 
 # ------------------------------------------------------------------------------------------------
-
+@is_superuser_required
 def special_products(request):
     special = SpecialProduct.objects.all()
     if request.method == 'POST':
@@ -301,6 +322,7 @@ def special_products(request):
     return render(request, 'dashboard_admin/special_products.html', {'special': special})
 
 
+@is_superuser_required
 def delete_special_product(request, pk):
     special = get_object_or_404(SpecialProduct, id=pk)
     special.delete()
@@ -309,7 +331,7 @@ def delete_special_product(request, pk):
 
 # ------------------------------------------------------------------------------------------------
 
-
+@is_superuser_required
 def get_coupon(request):
     coupons = Coupon.objects.all()
     edit_id = request.GET.get('edit')
@@ -334,6 +356,7 @@ def get_coupon(request):
     return render(request, 'dashboard_admin/coupon.html', {'coupons': coupons, 'forms': forms})
 
 
+@is_superuser_required
 def coupon_delete(request, pk):
     coupons = get_object_or_404(Coupon, id=pk)
     coupons.delete()
@@ -342,7 +365,7 @@ def coupon_delete(request, pk):
 
 # ------------------------------------------------------------------------------------------------
 
-
+@is_superuser_required
 def setting_admin(request):
     settings = SettingSite.objects.all()
     if request.method == 'POST':
@@ -361,6 +384,7 @@ def setting_admin(request):
     return render(request, 'dashboard_admin/setting_admin.html', {'settings': settings})
 
 
+@is_superuser_required
 def create_default_setting(request):
     try:
         SettingSite.objects.create(key='site_name', value='').save()
@@ -375,7 +399,7 @@ def create_default_setting(request):
 
 
 # ------------------------------------------------------------------------------------------------
-
+@is_superuser_required
 def category_discount(request):
     categories = Category.objects.all()
     edit_id = request.GET.get('edit')
@@ -401,6 +425,7 @@ def category_discount(request):
                   {'categories': categories, 'category_discount': category_discount, 'forms': forms})
 
 
+@is_superuser_required
 def category_discount_delete(request, pk):
     c_d = get_object_or_404(CategoryDiscount, id=pk)
     c_d.delete()
@@ -408,7 +433,7 @@ def category_discount_delete(request, pk):
 
 
 # ------------------------------------------------------------------------------------------------
-
+@is_superuser_required
 def product_discount(request):
     products = Product.objects.all()
     product_discount = ProductDiscount.objects.all()
@@ -434,9 +459,41 @@ def product_discount(request):
                   {'products': products, 'product_discount': product_discount, 'forms': forms})
 
 
+@is_superuser_required
 def product_discount_delete(request, pk):
     p_d = get_object_or_404(ProductDiscount, id=pk)
     p_d.delete()
     return redirect('product_discount')
 
+
 # ------------------------------------------------------------------------------------------------
+
+@login_required(login_url='show_login')
+def profile_admin_show(request):
+    user_instant = get_object_or_404(PersonUser, id=request.user.id)
+    if request.method == 'POST':
+
+        forms = AdminForm(request.POST, instance=user_instant)
+        if forms.is_valid():
+            forms.save()
+    else:
+        forms = AdminForm(instance=user_instant)
+    return render(request, 'dashboard_admin/profile_admin.html', {'forms': forms})
+
+
+@login_required(login_url='show_login')
+def change_profile_admin_new_password(request):
+    user_instant = get_object_or_404(PersonUser, id=request.user.id)
+    if request.method == 'POST':
+        forms = PasswordAdminForm(request.POST)
+        if forms.is_valid():
+            new_password = forms.cleaned_data['new_password']
+            user = request.user
+            user.set_password(new_password)
+            user.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, 'Your password was successfully updated.')
+        else:
+            messages.error(request, 'Please correct the password!')
+
+    return redirect('profile_admin_show')

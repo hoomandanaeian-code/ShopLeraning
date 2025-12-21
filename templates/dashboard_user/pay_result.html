@@ -1,0 +1,93 @@
+{% extends 'dashboard_user/base/base_dashboard_user.html' %}
+
+{% block title %}
+    Dashboard Admin
+{% endblock %}
+
+{% block app_content %}
+    <div class="container w-50  mt-4">
+
+        <div class="card shadow-lg">
+            <div class="card-header text-center bg-primary text-white">
+                <h4>Payment Result</h4>
+            </div>
+            <div class="card-body">
+
+                <!-- Payment Result -->
+
+                {% if result %}
+                    <div class="alert alert-success text-center" role="alert">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h5>Your payment was successful ✅</h5>
+                        <strong>Tracking Code:</strong>
+                        <span>{{ transaction.invoice.invoice_number }}</span>
+
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger text-center" role="alert">
+                        <i class="fas fa-times-circle fa-2x mb-2"></i>
+                        <h5>Payment failed ❌</h5>
+                        <p>Please try again or contact support.</p>
+                    </div>
+                {% endif %}
+
+                <!-- Order Details -->
+
+                <h5>Order Details</h5>
+                <ul class="list-group mb-3">
+                    {% if result %}
+                        <li class="list-group-item">
+                            <strong>Order ID:</strong>
+                            <span>{{ transaction.invoice.order.id }}</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Amount Paid: </strong>
+                            <span>{{ transaction.invoice.amount }} $</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Status:</strong>
+                            <span>paid</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Date:</strong>
+                            <span>{{ transaction.created_at }}</span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item">
+                            <strong>Order ID:</strong>
+                            <span>{{ transaction.invoice.order.id }}</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Amount Paid: </strong>
+                            <span>0</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Status:</strong>
+                            <span>failed</span>
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Date:</strong>
+                            <span>{{ transaction.created_at }}</span>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Button to view orders -->
+                <div class="text-center">
+                    <a href="{% url 'order_management_user' %}" class="btn btn-primary">
+                        View My Orders
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+{% endblock %}

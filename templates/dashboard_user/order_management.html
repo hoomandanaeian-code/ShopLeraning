@@ -1,4 +1,4 @@
-{% extends 'dashboard_user/base/base_dashboard_user.html' %}
+{% extends 'dashboard_user/detail_order_show_user.html' %}
 
 {% block title %}
     Dashboard Admin
@@ -15,7 +15,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h3 class="card-title">List Users</h3>
+            <h3 class="card-title">List Orders</h3>
 
             <div class="card-tools">
                 <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
@@ -97,20 +97,33 @@
 
         <div class="card-footer clearfix">
 
-            <div class="d-flex justify-content-center my-4 gap-2">
+            <div class="d-flex justify-content-center">
                 <div class="pagination">
                     {% if is_paginated %}
+                        {% if page_obj.has_previous %}
+                            <div class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </div>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            <div class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </div>
+                        {% endfor %}
+
                     {% endif %}
-                    <div class="page-item"><a class="page-link" href="#">Previous</a></div>
-                    <div class="page-item"><a class="page-link" href="#">1</a></div>
-                    <div class="page-item"><a class="page-link" href="#">2</a></div>
-                    <div class="page-item"><a class="page-link" href="#">3</a></div>
-                    <div class="page-item"><a class="page-link" href="#">Next</a></div>
+
+                    {% if page_obj.has_next %}
+                        <div class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
         </div>
 
     </div>
-    
+
 {% endblock %}

@@ -2,12 +2,6 @@ from django.shortcuts import redirect, render
 from payment.models import Cart, CartItem
 
 
-def checkout_redirect_done(request):
-    if 'checkout_redirect' in request.session:
-        del request.session['checkout_redirect']
-        return redirect('checkout')
-
-
 def merge_session_cart_to_user(request, user, session_before=None):
     if not session_before and not request.session.session_key:
         return
@@ -54,6 +48,10 @@ def get_role_user(user):
 
 
 def redirect_user_dashboard(request):
+    if 'checkout_redirect' in request.session and request.user.is_authenticated:
+        del request.session['checkout_redirect']
+        return redirect('cart_page')
+
     role = get_role_user(request.user)
     if request.user.is_authenticated:
         if role not in ['users', 'guest']:

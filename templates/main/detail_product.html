@@ -14,13 +14,13 @@
     <section class="product-detail py-5 rounded">
         <div class="container">
             <div class="row g-5">
-                <div class="col-md-4">
+                <div class="col-md-4" id="img_custom" >
                     <img src="{% static 'images/shop.png' %}" class="img-fluid rounded shadow-sm mb-3"
                          alt="Main Image">
                 </div>
 
                 <!-- Product Info -->
-                <div class="col-md-8">
+                <div class="col-md-8" id="matn-custom">
                     <h1 class="fw-bold">{{ product.name }}</h1>
                     <p class="mb-4">
                         {% if product.price > product.get_final_price %}
@@ -53,7 +53,7 @@
             <hr>
             <div class="container  mt-5 mb-5">
                 <div class="card  shadow-sm">
-                    <h4 class="m-2 ms-4">Customer Review</h4>
+                    <h3 class="m-2 mt-3 ms-4">Customer Review</h3>
 
                     <div class=" text-dark ms-2">
                         <button class="btn btn-primary ms-3 mb-5 mt-4" onclick="add_review_btn()" id="review-btn">Add

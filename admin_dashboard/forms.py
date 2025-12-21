@@ -1,6 +1,7 @@
 from django import forms
 from store.models import Order, Category, Product, BannerMain, SpecialProduct, Coupon, CategoryDiscount, ProductDiscount
 from store.utils import get_tuple_status
+from users.models import PersonUser
 
 
 class OrderStatusForm(forms.Form):
@@ -56,7 +57,27 @@ class CategoryDiscountForm(forms.ModelForm):
         model = CategoryDiscount
         fields = ['category', 'percentage', 'is_active', 'start_date', 'end_date']
 
+
 class ProductDiscountForm(forms.ModelForm):
     class Meta:
         model = ProductDiscount
         fields = ['product', 'percentage', 'is_active', 'start_date', 'end_date']
+
+
+class AdminForm(forms.ModelForm):
+    class Meta:
+        model = PersonUser
+        fields = ('first_name', 'last_name', 'phone_number', 'email')
+
+
+class PasswordAdminForm(forms.Form):
+    new_password = forms.CharField(label='new_password', widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    confirm_password = forms.CharField(label='confirm_password',
+                                       widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+
+    def clean(self):
+        cleans_data = super().clean()
+        new_password = cleans_data.get('new_password')
+        confirm_password = cleans_data.get('confirm_password')
+        if new_password != confirm_password:
+            raise forms.ValidationError('Passwords do not match')

@@ -11,7 +11,7 @@ urlpatterns = [
 
     path('cart_page', cart_page, name='cart_page'),
     path('cart/add/<int:product_id>', add_to_cart, name='add_to_cart'),
-    path('cart/remove/<int:product_id>', remove_from_cart, name='remove_from_cart'),
+    path('cart/remove/<int:cart_item_id>', remove_from_cart, name='remove_from_cart'),
     path('cart/update/<int:product_id>', update_cart, name='update_cart'),
     path('apply_discount', apply_discount, name='apply_discount'),
 

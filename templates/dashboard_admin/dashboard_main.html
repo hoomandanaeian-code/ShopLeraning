@@ -13,40 +13,39 @@
 
 {% block app_content %}
 
-    <div class="row">
-        <div class="col-12 col-sm-6 col-md-3">
+    <div class="row mb-5">
+
+        <div class="col-12 col-md-4">
             <div class="info-box">
-                  <span class="info-box-icon text-bg-primary shadow-sm">
-                    <i class="bi bi-gear-fill"></i>
-                  </span>
+                <span class="info-box-icon text-bg-primary mt-1 shadow-sm">
+                  <i class="bi bi-bag-fill"></i>
+                </span>
 
                 <div class="info-box-content">
-                    <span class="info-box-text">Total Product</span>
-                    <span class="info-box-number">
-                      10
-                      <small>%</small>
+                    <strong>Total Product</strong>
+                    <span>
+                       {{ total_product }}
                     </span>
                 </div>
- 
-            </div>
- 
-        </div>
- 
 
-        <div class="col-12 col-sm-6 col-md-3">
+            </div>
+
+        </div>
+
+        <div class="col-4 col-m4d-4">
             <div class="info-box">
                   <span class="info-box-icon text-bg-success shadow-sm">
                     <i class="bi bi-cart-fill"></i>
                   </span>
 
                 <div class="info-box-content">
-                    <span class="info-box-text">Total Sales</span>
-                    <span class="info-box-number">760</span>
+                    <span class="info-box-text">Total Orders</span>
+                    <span class="info-box-number">{{ total_orders }}</span>
                 </div>
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-4 col-md-4">
             <div class="info-box">
                   <span class="info-box-icon text-bg-warning shadow-sm">
                     <i class="bi bi-people-fill"></i>
@@ -54,81 +53,87 @@
 
                 <div class="info-box-content">
                     <span class="info-box-text">Total Members</span>
-                    <span class="info-box-number">2,000</span>
+                    <span class="info-box-number">{{ total_members }}</span>
                 </div>
- 
+
             </div>
- 
+
         </div>
- 
 
-        <div class="col-12 col-sm-6 col-md-3">
-            <div class="info-box">
-                  <span class="info-box-icon text-bg-danger shadow-sm">
-                    <i class="bi bi-hand-thumbs-up-fill"></i>
-                  </span>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">List Orders</h3>
 
-                <div class="info-box-content">
-                    <span class="info-box-text">Likes</span>
-                    <span class="info-box-number">41,410</span>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
+                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-remove">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table m-0" role="table">
+                        <thead>
+                        <tr class="col-12 col-md-4">
+                            <th scope="col" class="col-md-2 text-center">Order ID</th>
+                            <th scope="col" class="col-md-2 text-center">Amount</th>
+                            <th scope="col" class="col-md-3 text-center">Is Paid</th>
+                            <th scope="col" class="col-md-5 text-center">Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for item in list_orders %}
+                            <tr>
+                                <td class="text-center col-md-2">
+                                    <a href="{% url 'detail_order_show' item.id %}"><span>{{ item.id }}</span></a>
+                                </td>
+
+                                <td class="text-center col-md-2">
+                                    {{ item.total_price }}
+                                </td>
+
+                                <td class="text-center col-md-3">
+                                    {% if item.is_paid == True %}
+                                        <span class="badge text-bg-success">True</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">False</span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center col-md-5 fw-bold">
+                                    {% if item.get_status_order == 'paid' %}
+                                        <span class="badge text-bg-success">{{ item.get_status_order }}</span>
+                                    {% elif item.get_status_order == 'failed' %}
+                                        <span class="badge text-bg-danger">{{ item.get_status_order }}</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">{{ item.get_status_order }}</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer clearfix">
+                <a href="{% url 'all_orders_site' %}" class="btn btn-sm btn-secondary float-end">
+                    View All Orders
+                </a>
+            </div>
  
-            </div>
-             
         </div>
- 
-    </div>
 
 
-    <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Latest Orders</h3>
-
-            <div class="card-tools">
-                <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
-                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                </button>
-                <button type="button" class="btn btn-tool" data-lte-toggle="card-remove">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-        </div>
-        <!-- /.card-header -->
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table m-0" role="table">
-                    <thead>
-                    <tr>
-                        <th scope="col">Order ID</th>
-                        <th scope="col">Item</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">S</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>
-                            <a href=""
-                               class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">OR9842</a>
-                        </td>
-                        <td>Call of Duty IV</td>
-                        <td>
-                            <span class="badge text-bg-success"> Shipped </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.table-responsive -->
-        </div>
-        <!-- /.card-body -->
-        <div class="card-footer clearfix">
-            <a href="" class="btn btn-sm btn-secondary float-end">
-                View All Orders
-            </a>
-        </div>
-        <!-- /.card-footer -->
     </div>
 
 
