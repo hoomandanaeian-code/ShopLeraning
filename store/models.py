@@ -201,7 +201,7 @@ class Order(models.Model):
     total_price = models.BigIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.IntegerField(default=-1)
-    note = models.CharField(blank=True, null=True)
+    note = models.CharField(blank=True, null=True,max_length=500)
     method_auto = models.BooleanField(default=True)
     address_line = models.CharField(max_length=250, null=True, blank=True)
     city = models.ForeignKey(City, on_delete=models.SET_NULL, related_name='orders_city', null=True)
@@ -228,7 +228,7 @@ class InVoice(models.Model):
     order = models.ForeignKey('store.Order', on_delete=models.CASCADE, related_name='invoices')
     amount = models.FloatField()
     invoice_number = models.CharField(max_length=50, unique=True)
-    status = models.CharField(choices=[
+    status = models.CharField(max_length=50,choices=[
         ('pending', 'pending'),
         ('paid', 'paid'),
         ('fail', 'fail'),

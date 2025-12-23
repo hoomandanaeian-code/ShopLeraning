@@ -15,7 +15,7 @@
 
             <div class="card shadow-sm p-4 pb-2 mb-4">
                 {% for item in carts_items %}
-                    <form id="custom-image"  method="post" action="{% url 'update_cart' item.product.id %}"
+                    <form id="custom-image" method="post" action="{% url 'update_cart' item.product.id %}"
                           class="d-flex align-items-center py-4">
                         {% csrf_token %}
                         {% if item.product.image %}
