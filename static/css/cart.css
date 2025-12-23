@@ -1,10 +1,21 @@
+#custom-image img {
+    object-fit: cover;
+    height: 170px;
+    width: 300px;
+    border-radius: 10px;
+}
+
+.custom-form {
+    padding: 1px 1px 1px 1px
+}
+
+
 .cart_items_container a {
-    margin-left: 10px;
     width: 165px;
 }
 
 .cart_items_container button {
-    margin-left: 645px;
+    margin-left: 410px;
     width: 165px;
 }
 

@@ -15,22 +15,22 @@
 
             <div class="card shadow-sm p-4 pb-2 mb-4">
                 {% for item in carts_items %}
-                    <form method="post" action="{% url 'update_cart' item.product.id %}"
-                          class="d-flex align-items-center py-3">
+                    <form id="custom-image"  method="post" action="{% url 'update_cart' item.product.id %}"
+                          class="d-flex align-items-center py-4">
                         {% csrf_token %}
-                        {% if item.image %}
-                            <div class="me-3" style="width: 80px;">
-                                <img src="{{ item.image.url }}" class="img-fluid rounded" alt="{{ item.name }}">
+                        {% if item.product.image %}
+                            <div class="me-3">
+                                <img src="{{ item.product.image.url }}" class="img-fluid rounded" alt="{{ item.name }}">
                             </div>
                         {% else %}
-                            <div class="me-3" style="width: 80px;">
+                            <div class="me-3">
                                 <img src="{% static 'images/shop.png' %}" class="img-fluid card-img-top rounded"
                                      alt="{{ item.name }}">
                             </div>
                         {% endif %}
 
 
-                        <div class="flex-grow-1 cart_items_container">
+                        <div class="flex-grow-1 cart_items_container ms-3">
                             <h5 class="mb-1 fw-semibold">{{ item.product.name }}</h5>
                             <p class="mb-1 text-success">${{ item.price_item }}</p>
 
